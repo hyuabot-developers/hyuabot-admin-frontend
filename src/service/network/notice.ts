@@ -9,8 +9,8 @@ export type NoticeResponse = {
     seq: number,
     categoryID: number,
     title: string,
-    url: string | null,
-    expiredAt: string | null,
+    url: string,
+    expiredAt: string,
     userID: string,
     language: string,
 }

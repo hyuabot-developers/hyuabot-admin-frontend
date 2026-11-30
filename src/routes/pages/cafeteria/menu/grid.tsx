@@ -62,6 +62,17 @@ export const CafeteriaMenuGrid = (props: GridProps) => {
             rowStore.setRows(rowStore.rows.filter((row) => row.id !== id))
         }
     }
+    const toLocalDateString = (date: string | Date) => {
+        if (typeof date === 'string') return date
+
+        // 한국 시간대(Asia/Seoul) 기준으로 연-월-일 포맷팅
+        return new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'Asia/Seoul',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).format(date)
+    }
     const updateRowProcess = async (newRow: GridCafeteriaMenu) => {
         if (newRow.food === '' || newRow.cafeteria === '' || newRow.date === '' || newRow.type === '' || newRow.price === '') {
             setErrorSnackbarContent('올바른 데이터가 아닙니다.')
@@ -78,7 +89,7 @@ export const CafeteriaMenuGrid = (props: GridProps) => {
                 await createCafeteriaMenu(
                     selectedCafeteriaID,
                     {
-                        date: newRow.date,
+                        date: toLocalDateString(newRow.date),
                         type: newRow.type,
                         food: newRow.food,
                         price: newRow.price,
@@ -96,7 +107,7 @@ export const CafeteriaMenuGrid = (props: GridProps) => {
                     selectedCafeteriaID,
                     newRow.seq,
                     {
-                        date: newRow.date,
+                        date: toLocalDateString(newRow.date),
                         type: newRow.type,
                         food: newRow.food,
                         price: newRow.price,

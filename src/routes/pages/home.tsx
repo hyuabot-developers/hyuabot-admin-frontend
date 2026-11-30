@@ -41,8 +41,11 @@ export default function Home() {
     const navigate = useNavigate()
     // Logout
     const logOutButtonClicked = async () => {
-        const response = await logout()
-        if (response.status === 200) {
+        try {
+            await logout()
+        } catch {
+            // 토큰이 만료되어 로그아웃 요청이 실패해도 로그인 화면으로 이동한다.
+        } finally {
             window.location.assign('/login')
         }
     }
