@@ -111,7 +111,6 @@ export type ShuttleTimetableResponse = {
     seq: number,
     period: string,
     isWeekdays: boolean,
-    route: string,
     departureTime: string,
 }
 
