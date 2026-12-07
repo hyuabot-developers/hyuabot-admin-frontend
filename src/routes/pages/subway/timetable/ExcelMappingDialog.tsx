@@ -253,6 +253,33 @@ const formatMissingMappings = (label: string, names: string[]) => {
     return `${label}: ${preview}${suffix}`
 }
 
+// Mirrors the backend duplicate key: stationID | weekday | direction | departureTime.
+// Duplicates here mean several file station names were mapped to the same DB station.
+const findDuplicateMappingMessage = (
+    entries: BulkSubwayTimetableCreateRequest[],
+    stationMappings: Record<string, string>,
+): string | null => {
+    const counts = new Map<string, number>()
+    const duplicatedStationIDs = new Set<string>()
+    for (const entry of entries) {
+        const key = `${entry.stationID}|${entry.weekday}|${entry.direction}|${entry.departureTime}`
+        const count = (counts.get(key) ?? 0) + 1
+        counts.set(key, count)
+        if (count > 1) duplicatedStationIDs.add(entry.stationID)
+    }
+    if (duplicatedStationIDs.size === 0) return null
+
+    const groups = [...duplicatedStationIDs].map((stationID) => {
+        const fileNames = Object.entries(stationMappings)
+            .filter(([, id]) => id === stationID)
+            .map(([name]) => name)
+        return `${stationID} ← ${fileNames.join(', ')}`
+    })
+    const preview = groups.slice(0, 3).join(' / ')
+    const suffix = groups.length > 3 ? ` 외 ${groups.length - 3}개` : ''
+    return `중복된 시간표가 있습니다. 같은 DB 역에 매핑된 파일 역명을 확인해주세요: ${preview}${suffix}`
+}
+
 export type ExcelMappingDialogProps = {
     open: boolean
     onClose: () => void
@@ -404,6 +431,13 @@ export const ExcelMappingDialog = ({
 
         if (allEntries.length === 0) {
             setSnackbarMessage('업로드할 시간표가 없습니다. 엑셀 시트 구조와 시간 값을 확인해주세요.')
+            setSnackbarOpen(true)
+            return
+        }
+
+        const duplicateMessage = findDuplicateMappingMessage(allEntries, stationMappings)
+        if (duplicateMessage) {
+            setSnackbarMessage(duplicateMessage)
             setSnackbarOpen(true)
             return
         }
