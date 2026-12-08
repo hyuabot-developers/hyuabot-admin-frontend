@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from 'react'
 import * as XLSX from 'xlsx'
 
+import { matchStationName, StationOption } from './stationNameMatcher.ts'
 import {
     BulkSubwayTimetableCreateRequest,
 } from '../../../../service/network/subway.ts'
@@ -106,18 +107,25 @@ type ParsedNames = {
     terminalNames: string[]
 }
 
-type StationOption = { id: string; name: string }
+type MappingKind = 'station' | 'start' | 'terminal'
+
+// Why an automatic mapping needs a second look. Valid only while the mapping still points at `stationID`.
+type MatchNote = { stationID: string, text: string }
+
+const noteKey = (kind: MappingKind, name: string) => `${kind}|${name}`
 
 type MappingSectionProps = {
     title: string
+    kind: MappingKind
     names: string[]
     mappings: Record<string, string>
     stations: StationOption[]
     prefix: string
+    notes: Record<string, MatchNote>
     onChange: (mappings: Record<string, string>) => void
 }
 
-const MappingSection = ({ title, names, mappings, stations, prefix, onChange }: MappingSectionProps) => {
+const MappingSection = ({ title, kind, names, mappings, stations, prefix, notes, onChange }: MappingSectionProps) => {
     const filtered = prefix ? stations.filter((s) => s.id.startsWith(prefix)) : stations
     if (names.length === 0) return null
     return (
@@ -131,29 +139,34 @@ const MappingSection = ({ title, names, mappings, stations, prefix, onChange }: 
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {names.map((name) => (
-                        <TableRow key={name}>
-                            <TableCell>{name}</TableCell>
-                            <TableCell>
-                                <Autocomplete
-                                    size="small"
-                                    options={filtered}
-                                    getOptionLabel={(s) => `${s.name} (${s.id})`}
-                                    value={filtered.find((s) => s.id === mappings[name]) ?? null}
-                                    onChange={(_, v) => onChange({ ...mappings, [name]: v?.id ?? '' })}
-                                    renderInput={(params) => (
-                                        <TextField
-                                            {...params}
-                                            size="small"
-                                            error={!mappings[name]}
-                                            placeholder="역 선택"
-                                        />
-                                    )}
-                                    sx={{ minWidth: 280 }}
-                                />
-                            </TableCell>
-                        </TableRow>
-                    ))}
+                    {names.map((name) => {
+                        const note = notes[noteKey(kind, name)]
+                        const noteText = note && (note.stationID === '' || note.stationID === mappings[name]) ? note.text : null
+                        return (
+                            <TableRow key={name}>
+                                <TableCell>{name}</TableCell>
+                                <TableCell>
+                                    <Autocomplete
+                                        size="small"
+                                        options={filtered}
+                                        getOptionLabel={(s) => `${s.name} (${s.id})`}
+                                        value={filtered.find((s) => s.id === mappings[name]) ?? null}
+                                        onChange={(_, v) => onChange({ ...mappings, [name]: v?.id ?? '' })}
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                size="small"
+                                                error={!mappings[name]}
+                                                placeholder="역 선택"
+                                                helperText={noteText}
+                                            />
+                                        )}
+                                        sx={{ minWidth: 280 }}
+                                    />
+                                </TableCell>
+                            </TableRow>
+                        )
+                    })}
                 </TableBody>
             </Table>
         </Box>
@@ -319,6 +332,8 @@ export const ExcelMappingDialog = ({
     const [loading, setLoading] = useState(false)
     const [snackbarOpen, setSnackbarOpen] = useState(false)
     const [snackbarMessage, setSnackbarMessage] = useState('')
+    const [snackbarSeverity, setSnackbarSeverity] = useState<'error' | 'info'>('error')
+    const [matchNotes, setMatchNotes] = useState<Record<string, MatchNote>>({})
     const [preview, setPreview] = useState<TimetableImportPreview | null>(null)
 
     useEffect(() => {
@@ -333,11 +348,17 @@ export const ExcelMappingDialog = ({
             setStationMappings({})
             setStartMappings({})
             setTerminalMappings({})
+            setMatchNotes({})
             setPrefix('')
             setPreview(null)
         }
         load()
     }, [file, open])
+
+    const showError = (message: string) => {
+        setSnackbarSeverity('error')
+        setSnackbarMessage(message)
+    }
 
     const changeSheetMapping = (key: TimetableSheetKey, sheetName: string) => {
         if (!workbook || !sheetMappings) return
@@ -349,33 +370,52 @@ export const ExcelMappingDialog = ({
     const autoMap = () => {
         if (!parsedNames) return
         const filtered = prefix ? stations.filter((s) => s.id.startsWith(prefix)) : stations
+        const nextNotes: Record<string, MatchNote> = { ...matchNotes }
+        const counts = { matched: 0, partial: 0, ambiguous: 0, none: 0 }
 
-        const newStation: Record<string, string> = { ...stationMappings }
-        const newStart: Record<string, string> = { ...startMappings }
-        const newTerminal: Record<string, string> = { ...terminalMappings }
-
-        const findMatch = (name: string) =>
-            filtered.find((s) => {
-                const dbName = s.name.trim()
-                return dbName === name || dbName.includes(name) || name.includes(dbName)
-            })
-
-        for (const name of parsedNames.stationNames) {
-            const match = findMatch(name)
-            if (match) newStation[name] = match.id
+        // Mappings already present (including manual edits) are kept as they are.
+        const mapNames = (kind: MappingKind, names: string[], current: Record<string, string>) => {
+            const next = { ...current }
+            for (const name of names) {
+                if (next[name]) continue
+                const match = matchStationName(name, filtered)
+                if (match.status === 'matched') {
+                    next[name] = match.station.id
+                    if (match.method === 'partial') {
+                        counts.partial += 1
+                        nextNotes[noteKey(kind, name)] = {
+                            stationID: match.station.id,
+                            text: `부분 일치로 자동 선택됨 (${match.station.name}) - 확인해주세요`,
+                        }
+                    } else {
+                        counts.matched += 1
+                        delete nextNotes[noteKey(kind, name)]
+                    }
+                } else if (match.status === 'ambiguous') {
+                    counts.ambiguous += 1
+                    const preview = match.candidates.slice(0, 4).map((c) => `${c.name}(${c.id})`).join(', ')
+                    const suffix = match.candidates.length > 4 ? ` 외 ${match.candidates.length - 4}개` : ''
+                    nextNotes[noteKey(kind, name)] = { stationID: '', text: `후보가 여러 개입니다: ${preview}${suffix}` }
+                } else {
+                    counts.none += 1
+                    nextNotes[noteKey(kind, name)] = { stationID: '', text: '일치하는 역이 없습니다. 직접 선택해주세요' }
+                }
+            }
+            return next
         }
-        for (const name of parsedNames.startNames) {
-            const match = findMatch(name)
-            if (match) newStart[name] = match.id
-        }
-        for (const name of parsedNames.terminalNames) {
-            const match = findMatch(name)
-            if (match) newTerminal[name] = match.id
-        }
 
-        setStationMappings(newStation)
-        setStartMappings(newStart)
-        setTerminalMappings(newTerminal)
+        setStationMappings(mapNames('station', parsedNames.stationNames, stationMappings))
+        setStartMappings(mapNames('start', parsedNames.startNames, startMappings))
+        setTerminalMappings(mapNames('terminal', parsedNames.terminalNames, terminalMappings))
+        setMatchNotes(nextNotes)
+
+        const unresolved = counts.ambiguous + counts.none
+        setSnackbarSeverity('info')
+        setSnackbarMessage(
+            `자동 매핑: 일치 ${counts.matched}개, 부분 일치 ${counts.partial}개(확인 필요), ` +
+            `직접 선택 필요 ${unresolved}개`,
+        )
+        setSnackbarOpen(true)
     }
 
     const handleSave = async () => {
@@ -386,7 +426,7 @@ export const ExcelMappingDialog = ({
                 onSuccess(response.data)
                 onClose()
             } catch (error) {
-                setSnackbarMessage('시간표 적용에 실패했습니다. 다시 미리보기를 생성해주세요: ' + (error instanceof Error ? error.message : String(error)))
+                showError('시간표 적용에 실패했습니다. 다시 미리보기를 생성해주세요: ' + (error instanceof Error ? error.message : String(error)))
                 setPreview(null)
                 setSnackbarOpen(true)
             } finally {
@@ -401,7 +441,7 @@ export const ExcelMappingDialog = ({
             .map((sheetType) => sheetType.label)
 
         if (missingSheetMappings.length > 0) {
-            setSnackbarMessage(`시트 매핑 누락: ${missingSheetMappings.join(', ')}`)
+            showError(`시트 매핑 누락: ${missingSheetMappings.join(', ')}`)
             setSnackbarOpen(true)
             return
         }
@@ -413,7 +453,7 @@ export const ExcelMappingDialog = ({
         ].filter((message): message is string => message !== null)
 
         if (missingMessages.length > 0) {
-            setSnackbarMessage(missingMessages.join(' / '))
+            showError(missingMessages.join(' / '))
             setSnackbarOpen(true)
             return
         }
@@ -422,7 +462,7 @@ export const ExcelMappingDialog = ({
             Object.entries(stationMappings).filter(([, v]) => v).map(([, v]) => v),
         )]
         if (mappedStationIDs.length === 0) {
-            setSnackbarMessage('매핑된 역이 없습니다.')
+            showError('매핑된 역이 없습니다.')
             setSnackbarOpen(true)
             return
         }
@@ -444,14 +484,14 @@ export const ExcelMappingDialog = ({
         }
 
         if (allEntries.length === 0) {
-            setSnackbarMessage('업로드할 시간표가 없습니다. 엑셀 시트 구조와 시간 값을 확인해주세요.')
+            showError('업로드할 시간표가 없습니다. 엑셀 시트 구조와 시간 값을 확인해주세요.')
             setSnackbarOpen(true)
             return
         }
 
         const duplicateMessage = findDuplicateMappingMessage(allEntries, stationMappings)
         if (duplicateMessage) {
-            setSnackbarMessage(duplicateMessage)
+            showError(duplicateMessage)
             setSnackbarOpen(true)
             return
         }
@@ -461,7 +501,7 @@ export const ExcelMappingDialog = ({
             const response = await previewSubwayTimetableImport(mappedStationIDs, allEntries)
             setPreview(response.data)
         } catch (error) {
-            setSnackbarMessage('시간표 검증에 실패했습니다: ' + (error instanceof Error ? error.message : String(error)))
+            showError('시간표 검증에 실패했습니다: ' + (error instanceof Error ? error.message : String(error)))
             setSnackbarOpen(true)
         } finally {
             setLoading(false)
@@ -516,27 +556,33 @@ export const ExcelMappingDialog = ({
                     {parsedNames && (
                         <Box>
                             <MappingSection
+                                kind="station"
                                 title={`역 매핑 (${parsedNames.stationNames.length}개)`}
                                 names={parsedNames.stationNames}
                                 mappings={stationMappings}
                                 stations={stations}
                                 prefix={prefix}
+                                notes={matchNotes}
                                 onChange={setStationMappings}
                             />
                             <MappingSection
+                                kind="start"
                                 title={`시점역 매핑 (${parsedNames.startNames.length}개)`}
                                 names={parsedNames.startNames}
                                 mappings={startMappings}
                                 stations={stations}
                                 prefix={prefix}
+                                notes={matchNotes}
                                 onChange={setStartMappings}
                             />
                             <MappingSection
+                                kind="terminal"
                                 title={`종점역 매핑 (${parsedNames.terminalNames.length}개)`}
                                 names={parsedNames.terminalNames}
                                 mappings={terminalMappings}
                                 stations={stations}
                                 prefix={prefix}
+                                notes={matchNotes}
                                 onChange={setTerminalMappings}
                             />
                         </Box>
@@ -559,7 +605,7 @@ export const ExcelMappingDialog = ({
                 </Button>
             </DialogActions>
             <Snackbar open={snackbarOpen} autoHideDuration={4000} onClose={() => setSnackbarOpen(false)}>
-                <Alert severity="error" onClose={() => setSnackbarOpen(false)} sx={{ width: '100%' }}>
+                <Alert severity={snackbarSeverity} onClose={() => setSnackbarOpen(false)} sx={{ width: '100%' }}>
                     {snackbarMessage}
                 </Alert>
             </Snackbar>
