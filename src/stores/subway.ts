@@ -28,6 +28,7 @@ export type GridSubwayTimetable = {
     startStation: string,
     terminalStation: string,
     departureTime: string,
+    trainNumber: string,
     isNew: boolean,
 }
 

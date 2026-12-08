@@ -37,6 +37,7 @@ export type SubwayTimetable = {
     departureTime: string,
     weekday: string,
     direction: string,
+    trainNumber?: string | null,
 }
 
 export type SubwayTimetableRequest = {
@@ -45,6 +46,7 @@ export type SubwayTimetableRequest = {
     departureTime: string,
     weekday: string,
     direction: string,
+    trainNumber?: string | null,
 }
 
 export type BulkSubwayTimetableDeleteRequest = {
@@ -61,6 +63,7 @@ export type BulkSubwayTimetableCreateRequest = {
     departureTime: string,
     weekday: string,
     direction: string,
+    trainNumber?: string | null,
 }
 
 export type SubwayRealtime = {

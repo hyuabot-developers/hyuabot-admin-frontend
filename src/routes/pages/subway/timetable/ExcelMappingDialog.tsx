@@ -83,6 +83,15 @@ const getDefaultSheetMappings = (workbook: XLSX.WorkBook): SheetMappings => Obje
 
 const normalizeStationName = (raw: string): string => raw.replace(/^\d+\s*/, '').trim()
 
+// Row 2 of the timetable sheets holds the train numbers ("열차번호" label in column A),
+// written with an operator prefix such as "S4002" or "K4302". Only the number is stored.
+const TRAIN_NUMBER_ROW_INDEX = 2
+
+const parseTrainNumber = (raw: string | number | undefined): string | undefined => {
+    const digits = String(raw ?? '').trim().replace(/^[A-Za-z]+/, '')
+    return /^\d{1,10}$/.test(digits) ? digits : undefined
+}
+
 const excelTimeToHHMMSS = (value: number): string => {
     const totalSeconds = Math.round(value * 24 * 3600)
     const h = Math.floor(totalSeconds / 3600)
@@ -208,6 +217,9 @@ const parseSheetWithMapping = (
     const data = XLSX.utils.sheet_to_json<(string | number)[]>(sheet, { header: 1, defval: '' })
     const startNames = data[0]
     const terminalNames = data[1]
+    const trainNumberRow = String(data[TRAIN_NUMBER_ROW_INDEX]?.[0] ?? '').replace(/\s/g, '') === '열차번호'
+        ? data[TRAIN_NUMBER_ROW_INDEX]
+        : undefined
     const results: BulkSubwayTimetableCreateRequest[] = []
 
     if (!startNames || !terminalNames) return results
@@ -230,6 +242,7 @@ const parseSheetWithMapping = (
             const terminalID = terminalMap[terminalName]
             if (!startID || !terminalID) continue
 
+            const trainNumber = parseTrainNumber(trainNumberRow?.[col])
             results.push({
                 stationID,
                 startStationID: startID,
@@ -237,6 +250,7 @@ const parseSheetWithMapping = (
                 departureTime: excelTimeToHHMMSS(timeValue),
                 weekday,
                 direction,
+                ...(trainNumber ? { trainNumber } : {}),
             })
         }
     }
