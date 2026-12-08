@@ -40,6 +40,7 @@ export const GridToolbar = () => {
                         ? `${stations.find((station) => station.id === item.terminalStationID)?.name} (${item.terminalStationID})`
                         : item.terminalStationID,
                     departureTime: item.departureTime,
+                    trainNumber: item.trainNumber ?? '',
                     weekday: item.weekday,
                     direction: item.direction,
                     isNew: false,
@@ -61,6 +62,7 @@ export const GridToolbar = () => {
                 startStation: '',
                 terminalStation: '',
                 departureTime: '00:00:00',
+                trainNumber: '',
                 isNew: true,
             },
             ...rowStore.rows,

@@ -42,6 +42,15 @@ export default function SubwayTimetablePage() {
             align: 'center',
         },
         {
+            field: 'trainNumber',
+            headerName: '열차 번호',
+            width: 130,
+            type: 'string',
+            editable: true,
+            headerAlign: 'center',
+            align: 'center',
+        },
+        {
             field: 'departureTime',
             headerName: '출발 시간',
             minWidth: 150,

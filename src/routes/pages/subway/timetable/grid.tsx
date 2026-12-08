@@ -90,6 +90,7 @@ export const SubwayTimetableGrid = (props: GridProps) => {
                     direction: selectedDirection,
                     weekday: selectedWeekday,
                     departureTime: newRow.departureTime,
+                    trainNumber: newRow.trainNumber.trim() || null,
                     startStationID: newRow.startStation.split('(')[1].split(')')[0],
                     terminalStationID: newRow.terminalStation.split('(')[1].split(')')[0],
                 }
@@ -107,6 +108,7 @@ export const SubwayTimetableGrid = (props: GridProps) => {
                     direction: selectedDirection,
                     weekday: selectedWeekday,
                     departureTime: newRow.departureTime,
+                    trainNumber: newRow.trainNumber.trim() || null,
                     startStationID: newRow.startStation.split('(')[1].split(')')[0],
                     terminalStationID: newRow.terminalStation.split('(')[1].split(')')[0],
                 }
