@@ -193,10 +193,14 @@ const parseAllNames = (workbook: XLSX.WorkBook, sheetMappings: SheetMappings): P
             const departureRow = data[rowIdx + 1]
             if (!departureRow) continue
 
-            const hasDepartureTime = departureRow.some((value, col) => {
-                if (col === 0 || typeof value !== 'number') return false
+            // Collect every train column with a departure here, not just the first one:
+            // start/terminal names are only read from these columns, and a train whose
+            // names never get mapped is silently skipped by parseSheetWithMapping.
+            let hasDepartureTime = false
+            departureRow.forEach((value, col) => {
+                if (col === 0 || typeof value !== 'number') return
                 activeColumns.add(col)
-                return true
+                hasDepartureTime = true
             })
             const name = normalizeStationName(String(data[rowIdx][0]))
             if (name && hasDepartureTime) stationNamesSet.add(name)
