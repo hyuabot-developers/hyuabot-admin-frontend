@@ -1,7 +1,10 @@
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
+import BoltRoundedIcon from '@mui/icons-material/BoltRounded'
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded'
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 import LaunchRoundedIcon from '@mui/icons-material/LaunchRounded'
+import MonitorHeartOutlinedIcon from '@mui/icons-material/MonitorHeartOutlined'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
@@ -13,11 +16,9 @@ import {
     CardActionArea,
     CardContent,
     Chip,
-    IconButton,
     Paper,
     Skeleton,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -25,6 +26,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { HolidayAuditPanel } from './dashboard/HolidayAuditPanel.tsx'
 import { ShuttlePresencePanel } from './dashboard/ShuttlePresencePanel.tsx'
+import { IconTile, SectionHeader, tint } from './dashboard/ui.tsx'
 import { hasPermission } from '../../security/permissions.ts'
 import {
     AdminOverview,
@@ -39,10 +41,10 @@ import { PageLayout } from '../components/PageLayout.tsx'
 import { managementSections } from '../navigation.tsx'
 
 const statusPresentation = {
-    NORMAL: { label: '정상', color: 'success' as const, icon: <CheckCircleOutlineRoundedIcon color="success" /> },
-    WARNING: { label: '확인 필요', color: 'warning' as const, icon: <WarningAmberRoundedIcon color="warning" /> },
-    ERROR: { label: '오류', color: 'error' as const, icon: <ErrorOutlineRoundedIcon color="error" /> },
-    UNKNOWN: { label: '확인 불가', color: 'default' as const, icon: <ScheduleRoundedIcon color="disabled" /> },
+    NORMAL: { label: '정상', color: 'success' as const, tone: 'success' as const, icon: <CheckCircleOutlineRoundedIcon /> },
+    WARNING: { label: '확인 필요', color: 'warning' as const, tone: 'warning' as const, icon: <WarningAmberRoundedIcon /> },
+    ERROR: { label: '오류', color: 'error' as const, tone: 'error' as const, icon: <ErrorOutlineRoundedIcon /> },
+    UNKNOWN: { label: '확인 불가', color: 'default' as const, tone: 'neutral' as const, icon: <ScheduleRoundedIcon /> },
 }
 
 const dateTimeFormatter = new Intl.DateTimeFormat('ko-KR', {
@@ -127,33 +129,50 @@ function ServiceCard({
     const navigate = useNavigate()
     const presentation = statusPresentation[service.status]
     return (
-        <Card variant="outlined" sx={{ height: '100%', bgcolor: 'background.paper' }}>
+        <Card
+            variant="outlined"
+            sx={{
+                height: '100%',
+                bgcolor: 'background.paper',
+                position: 'relative',
+                transition: 'border-color 120ms ease, box-shadow 120ms ease',
+                '&:hover': { borderColor: 'primary.main' },
+                '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    insetInline: 0,
+                    top: 0,
+                    height: 3,
+                    bgcolor: presentation.tone === 'neutral' ? 'divider' : `${presentation.tone}.main`,
+                },
+            }}
+        >
             <CardActionArea onClick={onOpen ?? (() => navigate(service.managementPath))} sx={{ height: '100%', alignItems: 'stretch' }}>
-                <CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                <CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 1.5, p: { xs: 2, sm: 2.5 } }}>
                     <Stack
                         direction="row"
-                        spacing={1}
+                        spacing={1.5}
                         sx={{
                             alignItems: 'center',
-                            justifyContent: 'space-between'
+                            justifyContent: 'space-between',
                         }}>
-                        <Stack direction="row" spacing={1} sx={{
-                            alignItems: 'center'
-                        }}>
-                            {presentation.icon}
-                            <Typography variant="h6" component="h2">{service.title}</Typography>
+                        <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', minWidth: 0 }}>
+                            <IconTile tone={presentation.tone} size={36}>{presentation.icon}</IconTile>
+                            <Typography variant="subtitle1" component="h3" sx={{ overflowWrap: 'anywhere' }}>
+                                {service.title}
+                            </Typography>
                         </Stack>
-                        <Chip size="small" color={presentation.color} label={presentation.label} />
+                        <Chip size="small" color={presentation.color} label={presentation.label} sx={{ flexShrink: 0 }} />
                     </Stack>
                     <Typography
+                        variant="body2"
                         sx={{
                             color: 'text.secondary',
-                            flex: 1
+                            flex: 1,
+                            lineHeight: 1.6,
                         }}>{service.message}</Typography>
                     {service.lastSuccessAt && (
-                        <Typography variant="caption" sx={{
-                            color: 'text.secondary'
-                        }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                             마지막 정상 갱신 {formatDateTime(service.lastSuccessAt)}
                         </Typography>
                     )}
@@ -166,9 +185,9 @@ function ServiceCard({
                         sx={{
                             justifyContent: 'flex-end',
                             alignItems: 'center',
-                            color: 'primary.main'
+                            color: 'primary.main',
                         }}>
-                        <Typography variant="button">
+                        <Typography variant="button" sx={{ fontSize: '0.8125rem' }}>
                             {service.id === 'holiday-configuration' ? '점검 항목 보기' : '관리 화면'}
                         </Typography>
                         <ArrowForwardRoundedIcon fontSize="small" />
@@ -233,78 +252,130 @@ export default function Dashboard() {
         }
     }
 
-    const attentionCount = overview?.services.filter((service) => service.status !== 'NORMAL').length ?? 0
+    const services = overview?.services ?? []
+    const attentionCount = services.filter((service) => service.status !== 'NORMAL').length
+    const normalCount = services.length - attentionCount
+    const errorCount = services.filter((service) => service.status === 'ERROR').length
     const quickActions = useMemo(
         () => managementSections.filter((section) => hasPermission(permissions, section.permission)).slice(0, 6),
         [permissions],
     )
+    const bannerTone = errorCount > 0 ? 'error' : attentionCount > 0 ? 'warning' : 'success'
 
     return (
-        <PageLayout title="운영 요약" description="현재 서비스 상태와 자주 사용하는 관리 작업을 확인합니다.">
-            <Stack spacing={3} sx={{ width: '100%', pb: 3 }}>
-                <Paper
-                    variant="outlined"
-                    sx={{
-                        p: { xs: 2.5, md: 3.5 },
-                        background: (theme) => theme.applyStyles('light', {
-                            background: 'linear-gradient(135deg, #f7fbff 0%, #eef5fc 100%)',
-                        }),
-                    }}
-                >
-                    <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
+        <PageLayout
+            title="운영 요약"
+            description="현재 서비스 상태와 자주 사용하는 관리 작업을 확인합니다."
+            icon={<DashboardOutlinedIcon />}
+            actions={(
+                <>
+                    {overview && (
+                        <Button
+                            variant="outlined"
+                            startIcon={<LaunchRoundedIcon />}
+                            href={overview.grafanaURL}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            Grafana
+                        </Button>
+                    )}
+                    <Button
+                        variant="contained"
+                        startIcon={<RefreshRoundedIcon />}
+                        onClick={load}
+                        disabled={loading}
+                        aria-label="운영 상태 새로고침"
+                    >
+                        새로고침
+                    </Button>
+                </>
+            )}
+        >
+            <Stack spacing={{ xs: 2.5, sm: 3 }} sx={{ width: '100%' }}>
+                {loading && !overview ? (
+                    <Skeleton variant="rounded" height={132} />
+                ) : (
+                    <Paper
+                        variant="outlined"
                         sx={{
-                            justifyContent: 'space-between',
-                            gap: 2
-                        }}>
-                        <Box>
-                            <Typography
-                                variant="overline"
+                            p: { xs: 2, sm: 2.5, md: 3 },
+                            borderColor: tint(bannerTone, 0.35),
+                            bgcolor: tint(bannerTone, 0.06),
+                        }}
+                    >
+                        <Stack
+                            direction={{ xs: 'column', md: 'row' }}
+                            sx={{ gap: { xs: 2, md: 3 }, alignItems: { xs: 'stretch', md: 'center' } }}
+                        >
+                            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flex: 1, minWidth: 0 }}>
+                                <IconTile tone={bannerTone} size={48}>
+                                    {bannerTone === 'success' ? <CheckCircleOutlineRoundedIcon /> : bannerTone === 'error' ? <ErrorOutlineRoundedIcon /> : <WarningAmberRoundedIcon />}
+                                </IconTile>
+                                <Box sx={{ minWidth: 0 }}>
+                                    <Typography variant="h5" component="h2" sx={{ fontSize: { xs: '1.125rem', sm: '1.375rem' } }}>
+                                        {attentionCount > 0 ? `${attentionCount}개 항목을 확인해주세요` : '현재 운영 상태가 정상입니다'}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
+                                        자동 수집 상태와 오늘 적용되는 셔틀 운행 정보를 한눈에 확인할 수 있습니다.
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                            <Box
                                 sx={{
-                                    color: 'primary.main',
-                                    fontWeight: 700
-                                }}>운영 요약</Typography>
-                            <Typography variant="h4" component="h1" sx={{ mt: 0.5, fontWeight: 750 }}>
-                                {attentionCount > 0 ? `${attentionCount}개 항목을 확인해주세요` : '현재 운영 상태가 정상입니다'}
-                            </Typography>
-                            <Typography
-                                sx={{
-                                    color: 'text.secondary',
-                                    mt: 1
-                                }}>
-                                자동 수집 상태와 오늘 적용되는 셔틀 운행 정보를 한눈에 확인할 수 있습니다.
-                            </Typography>
-                        </Box>
-                        <Stack direction="row" spacing={1} sx={{
-                            alignItems: 'flex-start'
-                        }}>
-                            {overview && (
-                                <Button
-                                    variant="outlined"
-                                    startIcon={<LaunchRoundedIcon />}
-                                    href={overview.grafanaURL}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    Grafana
-                                </Button>
-                            )}
-                            <Tooltip title="새로고침">
-                                <span><IconButton onClick={load} disabled={loading} aria-label="운영 상태 새로고침"><RefreshRoundedIcon /></IconButton></span>
-                            </Tooltip>
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                                    gap: 1,
+                                    flexShrink: 0,
+                                    minWidth: { md: 320 },
+                                }}
+                            >
+                                {[
+                                    { label: '정상', value: normalCount, tone: 'success' as const },
+                                    { label: '확인 필요', value: attentionCount - errorCount, tone: 'warning' as const },
+                                    { label: '오류', value: errorCount, tone: 'error' as const },
+                                ].map(({ label, value, tone }) => (
+                                    <Box
+                                        key={label}
+                                        sx={{
+                                            px: 1.5,
+                                            py: 1.25,
+                                            borderRadius: 2,
+                                            bgcolor: 'background.paper',
+                                            border: 1,
+                                            borderColor: 'divider',
+                                            textAlign: 'center',
+                                        }}
+                                    >
+                                        <Typography
+                                            sx={{
+                                                fontSize: { xs: '1.375rem', sm: '1.625rem' },
+                                                fontWeight: 700,
+                                                lineHeight: 1.1,
+                                                color: value > 0 ? `${tone}.main` : 'text.secondary',
+                                            }}
+                                        >
+                                            {value}
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                            {label}
+                                        </Typography>
+                                    </Box>
+                                ))}
+                            </Box>
                         </Stack>
-                    </Stack>
-                </Paper>
+                    </Paper>
+                )}
 
                 {error && <Alert severity="error">운영 상태를 불러오지 못했습니다: {error}</Alert>}
                 {overview?.expiringInvitationCount !== null && Boolean(overview?.expiringInvitationCount) && (
-                    <Alert severity="warning" action={<Button onClick={() => navigate('/admin/users')}>사용자 확인</Button>}>
+                    <Alert severity="warning" action={<Button color="inherit" size="small" onClick={() => navigate('/admin/users')}>사용자 확인</Button>}>
                         24시간 안에 만료되는 관리자 초대가 {overview?.expiringInvitationCount}개 있습니다.
                     </Alert>
                 )}
 
                 {canManageShuttle && (
-                    <Box ref={holidayAuditRef} sx={{ scrollMarginTop: 24 }}>
+                    <Box ref={holidayAuditRef} sx={{ scrollMarginTop: { xs: 72, sm: 88 } }}>
                         <HolidayAuditPanel
                             audit={holidayAudit}
                             loading={holidayAuditLoading}
@@ -317,15 +388,16 @@ export default function Dashboard() {
 
                 {isSuperAdmin && <ShuttlePresencePanel />}
 
-                <Box>
-                    <Typography
-                        variant="h5"
-                        component="h2"
-                        sx={{
-                            fontWeight: 700,
-                            mb: 1.5
-                        }}>서비스 상태</Typography>
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
+                <Box component="section" aria-labelledby="dashboard-services-title">
+                    <Box sx={{ mb: 1.5 }}>
+                        <SectionHeader
+                            id="dashboard-services-title"
+                            title="서비스 상태"
+                            description="자동 수집 작업과 외부 연동 상태입니다. 카드를 눌러 관리 화면으로 이동합니다."
+                            icon={<MonitorHeartOutlinedIcon />}
+                        />
+                    </Box>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1.5, sm: 2 } }}>
                         {loading
                             ? Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} variant="rounded" height={190} />)
                             : overview?.services.map((service) => (
@@ -345,31 +417,41 @@ export default function Dashboard() {
                 </Box>
 
                 {quickActions.length > 0 && (
-                    <Box>
-                        <Typography
-                            variant="h5"
-                            component="h2"
+                    <Box component="section" aria-labelledby="dashboard-quick-actions-title">
+                        <Box sx={{ mb: 1.5 }}>
+                            <SectionHeader
+                                id="dashboard-quick-actions-title"
+                                title="빠른 작업"
+                                icon={<BoltRoundedIcon />}
+                                tone="secondary"
+                            />
+                        </Box>
+                        <Box
                             sx={{
-                                fontWeight: 700,
-                                mb: 1.5
-                            }}>빠른 작업</Typography>
-                        <Stack
-                            direction="row"
-                            sx={{
-                                flexWrap: 'wrap',
-                                gap: 1
+                                display: 'grid',
+                                gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(6, minmax(0, 1fr))' },
+                                gap: 1,
                             }}>
                             {quickActions.map((section) => (
                                 <Button
                                     key={section.path}
                                     variant="outlined"
-                                    startIcon={<section.icon />}
+                                    color="inherit"
                                     onClick={() => navigate(section.defaultPath)}
+                                    sx={{
+                                        flexDirection: 'column',
+                                        gap: 0.75,
+                                        py: 1.75,
+                                        borderColor: 'divider',
+                                        bgcolor: 'background.paper',
+                                        '&:hover': { borderColor: 'primary.main', bgcolor: 'background.paper' },
+                                    }}
                                 >
-                                    {section.label} 관리
+                                    <IconTile size={36}><section.icon /></IconTile>
+                                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{section.label} 관리</Typography>
                                 </Button>
                             ))}
-                        </Stack>
+                        </Box>
                     </Box>
                 )}
 
@@ -378,7 +460,7 @@ export default function Dashboard() {
                         variant="caption"
                         sx={{
                             color: 'text.secondary',
-                            textAlign: 'right'
+                            textAlign: 'right',
                         }}>
                         마지막 확인 {formatDateTime(overview.checkedAt)}
                     </Typography>

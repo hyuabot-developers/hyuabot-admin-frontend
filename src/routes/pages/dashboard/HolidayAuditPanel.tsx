@@ -26,6 +26,7 @@ import type { SelectChangeEvent } from '@mui/material'
 import { useId, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { IconTile, SectionHeader, tint } from './ui.tsx'
 import type { HolidayAudit, HolidayAuditIssue } from '../../../service/network/overview.ts'
 import { createShuttleHoliday } from '../../../service/network/shuttle.ts'
 import { AppSnackbar } from '../../components/AppSnackbar.tsx'
@@ -140,34 +141,24 @@ export function HolidayAuditPanel({
     }
 
     return (
-        <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
-            <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                sx={{
-                    alignItems: { xs: 'flex-start', sm: 'center' },
-                    justifyContent: 'space-between',
-                    gap: 1.5,
-                    px: { xs: 2, sm: 2.5 },
-                    py: 2,
-                    borderBottom: 1,
-                    borderColor: 'divider',
-                }}
-            >
-                <Box>
-                    <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>휴일 시간표 점검</Typography>
-                    <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
-                        향후 90일의 공휴일별 셔틀 운행 방식을 대시보드에서 바로 결정합니다.
-                    </Typography>
-                </Box>
-                {!loading && (
-                    <Chip
-                        icon={decisionIssues.length > 0 ? <WarningAmberRoundedIcon /> : <CheckRoundedIcon />}
-                        color={decisionIssues.length > 0 ? 'warning' : 'success'}
-                        label={decisionIssues.length > 0 ? `결정 필요 ${decisionIssues.length}건` : '설정 완료'}
-                        variant="outlined"
-                    />
-                )}
-            </Stack>
+        <Paper variant="outlined" component="section" aria-labelledby="holiday-audit-panel-title" sx={{ overflow: 'hidden' }}>
+            <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 2, borderBottom: 1, borderColor: 'divider' }}>
+                <SectionHeader
+                    id="holiday-audit-panel-title"
+                    title="휴일 시간표 점검"
+                    description="향후 90일의 공휴일별 셔틀 운행 방식을 대시보드에서 바로 결정합니다."
+                    icon={<CalendarMonthOutlinedIcon />}
+                    tone={!loading && decisionIssues.length > 0 ? 'warning' : 'primary'}
+                    action={!loading && (
+                        <Chip
+                            icon={decisionIssues.length > 0 ? <WarningAmberRoundedIcon /> : <CheckRoundedIcon />}
+                            color={decisionIssues.length > 0 ? 'warning' : 'success'}
+                            label={decisionIssues.length > 0 ? `결정 필요 ${decisionIssues.length}건` : '설정 완료'}
+                            variant="outlined"
+                        />
+                    )}
+                />
+            </Box>
 
             <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
                 {loading && (
@@ -204,7 +195,8 @@ export function HolidayAuditPanel({
                                     variant="outlined"
                                     sx={{
                                         p: { xs: 1.75, sm: 2 },
-                                        bgcolor: 'background.default',
+                                        bgcolor: tint('warning', 0.05),
+                                        borderColor: tint('warning', 0.3),
                                         borderLeft: 4,
                                         borderLeftColor: 'warning.main',
                                     }}
@@ -218,7 +210,7 @@ export function HolidayAuditPanel({
                                         }}
                                     >
                                         <Stack direction="row" spacing={1.5} sx={{ minWidth: 0 }}>
-                                            <CalendarMonthOutlinedIcon color="action" sx={{ mt: 0.25, flexShrink: 0 }} />
+                                            <IconTile tone="warning" size={36}><CalendarMonthOutlinedIcon /></IconTile>
                                             <Box sx={{ minWidth: 0 }}>
                                                 <Typography sx={{ fontWeight: 700 }}>{formatHolidayDate(issue.date)}</Typography>
                                                 <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
@@ -261,7 +253,7 @@ export function HolidayAuditPanel({
                                                 disabled={!value || saving}
                                                 onClick={() => requestSave(issue)}
                                                 startIcon={saving ? <CircularProgress size={16} color="inherit" /> : undefined}
-                                                sx={{ minWidth: 88 }}
+                                                sx={{ minWidth: 88, height: 40 }}
                                             >
                                                 {saving ? '저장 중' : '적용'}
                                             </Button>
@@ -310,7 +302,7 @@ export function HolidayAuditPanel({
                         이 설정은 사용자 앱에 바로 반영될 수 있습니다.
                     </Typography>
                 </DialogContent>
-                <DialogActions sx={{ p: 2 }}>
+                <DialogActions>
                     <Button onClick={() => setHaltConfirmation(null)} disabled={savingKey !== ''}>취소</Button>
                     <Button
                         variant="contained"

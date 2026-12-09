@@ -29,7 +29,7 @@ export function DataGridPage({ children }: DataGridPageProps) {
                     bgcolor: 'background.paper',
                     border: 1,
                     borderColor: 'divider',
-                    borderRadius: { xs: 2, sm: 3 },
+                    borderRadius: { xs: '12px', sm: '16px' },
                     '& > :last-child': {
                         flex: 1,
                         minHeight: 0,

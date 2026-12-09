@@ -221,14 +221,14 @@ export default function ShuttleInitialStopRules() {
                             spacing={1}
                             sx={{ px: { xs: 1, sm: 0 }, pb: 1.5, justifyContent: 'space-between' }}>
                             <Box>
-                                <Typography variant='h6' sx={{ fontWeight: 800 }}>
+                                <Typography variant='h6' sx={{ fontWeight: 700 }}>
                                     Geofence 영역
                                 </Typography>
                                 <Typography variant='body2' color='text.secondary'>
                                     꼭짓점은 드래그해서 위치를 조정할 수 있습니다.
                                 </Typography>
                             </Box>
-                            <Stack direction='row' spacing={1}>
+                            <Stack direction='row' spacing={1} sx={{ flexShrink: 0 }}>
                                 <Button
                                     disabled={draft.polygon.length === 0}
                                     onClick={() => setDraft((current) => ({
@@ -263,7 +263,7 @@ export default function ShuttleInitialStopRules() {
                     <CardContent>
                         <Stack direction='row' sx={{ mb: 2, justifyContent: 'space-between', alignItems: 'center' }}>
                             <Box>
-                                <Typography variant='h6' sx={{ fontWeight: 800 }}>
+                                <Typography variant='h6' sx={{ fontWeight: 700 }}>
                                     {editingSeq === null ? '새 규칙' : '규칙 수정'}
                                 </Typography>
                                 <Typography variant='body2' color='text.secondary'>
@@ -397,7 +397,7 @@ export default function ShuttleInitialStopRules() {
                 <CardContent>
                     <Stack direction='row' spacing={1} sx={{ mb: 2, alignItems: 'center' }}>
                         <LayersOutlinedIcon color='primary' />
-                        <Typography variant='h6' sx={{ fontWeight: 800 }}>등록된 규칙</Typography>
+                        <Typography variant='h6' sx={{ fontWeight: 700 }}>등록된 규칙</Typography>
                         <Chip label={`${rules.length}개`} size='small' />
                     </Stack>
                     {loading ? (
@@ -414,8 +414,8 @@ export default function ShuttleInitialStopRules() {
                                     key={rule.seq}
                                     sx={{ py: 1.5, gap: 1.5, alignItems: { xs: 'stretch', md: 'center' } }}>
                                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <Stack direction='row' spacing={1} sx={{ mb: 0.5, alignItems: 'center' }}>
-                                            <Typography sx={{ fontWeight: 800 }}>{rule.name}</Typography>
+                                        <Stack direction='row' spacing={1} useFlexGap sx={{ mb: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
+                                            <Typography sx={{ fontWeight: 700 }}>{rule.name}</Typography>
                                             <Chip
                                                 color={rule.enabled ? 'success' : 'default'}
                                                 label={rule.enabled ? '활성' : '비활성'}
@@ -430,7 +430,7 @@ export default function ShuttleInitialStopRules() {
                                             {' '}· {rule.stopName} · 우선순위 {rule.priority}
                                         </Typography>
                                     </Box>
-                                    <Stack direction='row' spacing={1}>
+                                    <Stack direction='row' spacing={1} sx={{ flexShrink: 0, '& > .MuiButton-root': { flex: { xs: 1, md: '0 0 auto' } } }}>
                                         <Button
                                             onClick={() => editRule(rule)}
                                             startIcon={<EditOutlinedIcon />}

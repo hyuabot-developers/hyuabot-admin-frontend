@@ -39,7 +39,7 @@ export function TimetableImportPreviewPanel({ preview }: { preview: TimetableImp
                     ['삭제', preview.deleteCount, 'error.main'],
                     ['유지', preview.unchangedCount, 'text.secondary'],
                 ].map(([label, count, color]) => (
-                    <Paper key={String(label)} variant="outlined" sx={{ p: 1.5, textAlign: 'center' }}>
+                    <Paper key={String(label)} variant="outlined" sx={{ p: { xs: 1.25, sm: 1.5 }, textAlign: 'center', borderRadius: 2 }}>
                         <Typography variant="h5" sx={{ color, fontWeight: 700 }}>{count}</Typography>
                         <Typography variant="caption" sx={{
                             color: 'text.secondary'
@@ -56,7 +56,7 @@ export function TimetableImportPreviewPanel({ preview }: { preview: TimetableImp
                 <Alert key={`${issue.code}-${index}`} severity="warning">{issue.message}</Alert>
             ))}
             {preview.sampleChanges.length > 0 && (
-                <Paper variant="outlined">
+                <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
                     <List disablePadding>
                         {preview.sampleChanges.map((change, index) => {
                             const presentation = changePresentation[change.type]
@@ -66,9 +66,11 @@ export function TimetableImportPreviewPanel({ preview }: { preview: TimetableImp
                                     <ListItem alignItems="flex-start">
                                         <ListItemIcon sx={{ minWidth: 38, mt: 0.5 }}>{presentation.icon}</ListItemIcon>
                                         <ListItemText
-                                            primary={<Stack direction="row" spacing={1} sx={{
-                                                alignItems: 'center'
-                                            }}><Chip size="small" color={presentation.color} label={presentation.label} /><span>{change.identifier}</span></Stack>}
+                                            primary={<Stack direction="row" spacing={1} useFlexGap sx={{
+                                                alignItems: 'center',
+                                                flexWrap: 'wrap',
+                                                minWidth: 0,
+                                            }}><Chip size="small" color={presentation.color} label={presentation.label} /><Box component="span" sx={{ wordBreak: 'break-all' }}>{change.identifier}</Box></Stack>}
                                             secondary={change.before || change.after
                                                 ? `${change.before ?? '없음'} → ${change.after ?? '없음'}`
                                                 : undefined}

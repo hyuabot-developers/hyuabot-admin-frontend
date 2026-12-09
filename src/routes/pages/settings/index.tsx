@@ -1,5 +1,6 @@
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
+import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined'
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import LockResetOutlinedIcon from '@mui/icons-material/LockResetOutlined'
 import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightnessOutlined'
@@ -116,7 +117,7 @@ export default function Settings() {
                     <TextField label='전화번호' value={phone} onChange={(event) => setPhone(event.target.value)} fullWidth slotProps={{
                         htmlInput: { maxLength: 15 }
                     }} />
-                    <Box><Button variant='contained' disabled={profileSaving || !nickname.trim() || !email.trim()} onClick={handleProfileSave}>{profileSaving ? '저장 중' : '내 정보 저장'}</Button></Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}><Button variant='contained' sx={{ width: { xs: '100%', sm: 'auto' } }} disabled={profileSaving || !nickname.trim() || !email.trim()} onClick={handleProfileSave}>{profileSaving ? '저장 중' : '내 정보 저장'}</Button></Box>
                 </Stack>
             </SettingsCard>
             <SettingsCard icon={<LockResetOutlinedIcon />} title='비밀번호 변경'>
@@ -148,9 +149,10 @@ export default function Settings() {
                         error={passwordConfirm.length > 0 && passwordConfirm !== newPassword}
                         helperText={passwordConfirm.length > 0 && passwordConfirm !== newPassword ? '새 비밀번호가 일치하지 않습니다.' : ' '}
                     />
-                    <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                         <Button
                             variant='contained'
+                            sx={{ width: { xs: '100%', sm: 'auto' } }}
                             disabled={passwordSaving || !currentPassword || !validNewPassword || newPassword !== passwordConfirm}
                             onClick={handlePasswordChange}>
                             {passwordSaving ? '변경 중' : '비밀번호 변경'}
@@ -158,7 +160,7 @@ export default function Settings() {
                     </Box>
                 </Stack>
             </SettingsCard>
-            <SettingsCard title='화면 테마'>
+            <SettingsCard icon={<SettingsBrightnessOutlinedIcon />} title='화면 테마'>
                 <Typography
                     variant='body2'
                     sx={{
@@ -167,14 +169,14 @@ export default function Settings() {
                     }}>
                     시스템 설정을 선택하면 기기의 화면 모드 변경을 자동으로 따릅니다.
                 </Typography>
-                <ToggleButtonGroup value={mode ?? 'system'} onChange={handleThemeChange} exclusive fullWidth aria-label='화면 테마'>
-                    <ToggleButton value='light' aria-label='라이트 테마'><LightModeOutlinedIcon sx={{ mr: 1 }} />라이트</ToggleButton>
-                    <ToggleButton value='dark' aria-label='다크 테마'><DarkModeOutlinedIcon sx={{ mr: 1 }} />다크</ToggleButton>
-                    <ToggleButton value='system' aria-label='시스템 설정 테마'><SettingsBrightnessOutlinedIcon sx={{ mr: 1 }} />시스템</ToggleButton>
+                <ToggleButtonGroup value={mode ?? 'system'} onChange={handleThemeChange} exclusive fullWidth aria-label='화면 테마' sx={{ '& .MuiToggleButton-root': { minHeight: 48, gap: 0.5, fontWeight: 700, textTransform: 'none' } }}>
+                    <ToggleButton value='light' aria-label='라이트 테마'><LightModeOutlinedIcon fontSize='small' />라이트</ToggleButton>
+                    <ToggleButton value='dark' aria-label='다크 테마'><DarkModeOutlinedIcon fontSize='small' />다크</ToggleButton>
+                    <ToggleButton value='system' aria-label='시스템 설정 테마'><SettingsBrightnessOutlinedIcon fontSize='small' />시스템</ToggleButton>
                 </ToggleButtonGroup>
             </SettingsCard>
             {userInfo.permissions.includes('SUPER_ADMIN') && <OperationalAlerts />}
-            <SettingsCard title='GBIS API 키'>
+            <SettingsCard icon={<KeyOutlinedIcon />} title='GBIS API 키'>
                 <Typography
                     variant='body2'
                     sx={{
@@ -192,7 +194,7 @@ export default function Settings() {
                     sx={{ mb: 2 }}
                     slotProps={{ input: { endAdornment: <PasswordVisibility show={showKey} onToggle={() => setShowKey((value) => !value)} label='API 키 표시 전환' /> } }}
                 />
-                <Button variant='contained' onClick={handleApiKeySave}>API 키 저장</Button>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}><Button variant='contained' sx={{ width: { xs: '100%', sm: 'auto' } }} onClick={handleApiKeySave}>API 키 저장</Button></Box>
             </SettingsCard>
             <AppSnackbar message={notice} onClose={() => setNotice('')} />
         </PageLayout>

@@ -1,4 +1,5 @@
-import { Alert, Box, Button, Snackbar, TextField } from '@mui/material'
+import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
+import { Alert, Box, Button, Paper, Snackbar, Stack, TextField, Typography } from '@mui/material'
 import { AxiosError } from 'axios'
 import { useState } from 'react'
 
@@ -23,70 +24,99 @@ export default function Login() {
         }
     }
 
+    const canSubmit = Boolean(username && password)
+
     return (
-        <Box sx={{
-            display: 'grid',
-            placeItems: 'center',
-            width: '100vw',
-            minHeight: '100dvh',
-            bgcolor: 'background.default',
-        }}>
+        <Box
+            component='main'
+            sx={{
+                display: 'grid',
+                placeItems: 'center',
+                minHeight: '100dvh',
+                px: 2,
+                py: 4,
+                boxSizing: 'border-box',
+                bgcolor: 'background.default',
+                backgroundImage: (theme) => theme.vars
+                    ? `radial-gradient(circle at 50% 0%, rgba(${theme.vars.palette.primary.mainChannel} / 0.14), transparent 60%)`
+                    : 'none',
+            }}>
             <Snackbar
-                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
                 open={snackbarOpened}
                 autoHideDuration={3000}
                 onClose={() => setSnackbarOpened(false)}>
-                <Alert severity="error" variant="filled" sx={{ width: '100%' }}>
+                <Alert severity='error' variant='filled' sx={{ width: '100%' }}>
                     아이디나 비밀번호가 일치하지 않습니다.
                 </Alert>
             </Snackbar>
-            <Box
+            <Paper
+                variant='outlined'
                 sx={{
-                    width: { xs: '80vw', sm: '400px' },
-                    boxShadow: 3,
-                    p: 2.5,
-                    borderRadius: 2,
-                    bgcolor: 'background.paper',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    flexDirection: 'column',
-                    alignItems: 'center',
+                    width: '100%',
+                    maxWidth: 400,
+                    p: { xs: 3, sm: 4 },
+                    borderRadius: 4,
+                    boxSizing: 'border-box',
+                    boxShadow: '0 20px 48px -28px rgba(14, 74, 132, 0.45)',
                 }}>
-                <img src="images/hanyangCharacter.png" alt="logo" style={{ width: '100px' }} />
-                <h3 style={{ textAlign: 'center', marginBottom: '4px' }}>휴아봇 서비스 관리자 페이지</h3>
-                <TextField
-                    id="username"
-                    label="아이디"
-                    variant="outlined"
-                    fullWidth
-                    size="small"
-                    margin="dense"
-                    value={username}
-                    onChange={(e) => {
-                        setUsername(e.target.value)
-                    }}
-                />
-                <TextField
-                    id="password"
-                    label="비밀번호"
-                    type="password"
-                    variant="outlined"
-                    fullWidth
-                    size="small"
-                    margin="dense"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-                <Button
-                    disabled={!username || !password}
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    onClick={handleLogin}
-                    style={{ marginTop: '12px' }}>
-                    로그인
-                </Button>
-            </Box>
+                <Stack spacing={1.25} sx={{ alignItems: 'center', textAlign: 'center', mb: 3 }}>
+                    <Box
+                        component='img'
+                        src='/images/hanyangCharacter.png'
+                        alt='휴아봇 로고'
+                        sx={{ width: 80, height: 80, borderRadius: 3, bgcolor: 'action.hover', p: 0.75, boxSizing: 'border-box' }}
+                    />
+                    <Typography variant='h5' component='h1'>
+                        휴아봇 관리자
+                    </Typography>
+                    <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+                        서비스 운영 콘솔에 로그인하세요.
+                    </Typography>
+                </Stack>
+                <Stack
+                    component='form'
+                    spacing={2}
+                    noValidate
+                    onSubmit={(event) => {
+                        event.preventDefault()
+                        if (canSubmit) void handleLogin()
+                    }}>
+                    <TextField
+                        id='username'
+                        label='아이디'
+                        variant='outlined'
+                        fullWidth
+                        autoFocus
+                        autoComplete='username'
+                        value={username}
+                        onChange={(e) => {
+                            setUsername(e.target.value)
+                        }}
+                    />
+                    <TextField
+                        id='password'
+                        label='비밀번호'
+                        type='password'
+                        variant='outlined'
+                        fullWidth
+                        autoComplete='current-password'
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <Button
+                        type='submit'
+                        disabled={!canSubmit}
+                        variant='contained'
+                        color='primary'
+                        size='large'
+                        fullWidth
+                        startIcon={<LoginOutlinedIcon />}
+                        sx={{ minHeight: 48 }}>
+                        로그인
+                    </Button>
+                </Stack>
+            </Paper>
         </Box>
     )
 }

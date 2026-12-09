@@ -17,6 +17,8 @@ import {
     TextField,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useState } from 'react'
 import * as XLSX from 'xlsx'
 
@@ -130,45 +132,47 @@ const MappingSection = ({ title, kind, names, mappings, stations, prefix, notes,
     if (names.length === 0) return null
     return (
         <Box sx={{ mb: 3 }}>
-            <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>{title}</Typography>
-            <Table size="small">
-                <TableHead>
-                    <TableRow>
-                        <TableCell sx={{ width: '40%' }}>파일 역명</TableCell>
-                        <TableCell>DB 역 매핑</TableCell>
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {names.map((name) => {
-                        const note = notes[noteKey(kind, name)]
-                        const noteText = note && (note.stationID === '' || note.stationID === mappings[name]) ? note.text : null
-                        return (
-                            <TableRow key={name}>
-                                <TableCell>{name}</TableCell>
-                                <TableCell>
-                                    <Autocomplete
-                                        size="small"
-                                        options={filtered}
-                                        getOptionLabel={(s) => `${s.name} (${s.id})`}
-                                        value={filtered.find((s) => s.id === mappings[name]) ?? null}
-                                        onChange={(_, v) => onChange({ ...mappings, [name]: v?.id ?? '' })}
-                                        renderInput={(params) => (
-                                            <TextField
-                                                {...params}
-                                                size="small"
-                                                error={!mappings[name]}
-                                                placeholder="역 선택"
-                                                helperText={noteText}
-                                            />
-                                        )}
-                                        sx={{ minWidth: 280 }}
-                                    />
-                                </TableCell>
-                            </TableRow>
-                        )
-                    })}
-                </TableBody>
-            </Table>
+            <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 700 }}>{title}</Typography>
+            <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+                <Table size="small">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{ width: '40%' }}>파일 역명</TableCell>
+                            <TableCell>DB 역 매핑</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {names.map((name) => {
+                            const note = notes[noteKey(kind, name)]
+                            const noteText = note && (note.stationID === '' || note.stationID === mappings[name]) ? note.text : null
+                            return (
+                                <TableRow key={name}>
+                                    <TableCell>{name}</TableCell>
+                                    <TableCell>
+                                        <Autocomplete
+                                            size="small"
+                                            options={filtered}
+                                            getOptionLabel={(s) => `${s.name} (${s.id})`}
+                                            value={filtered.find((s) => s.id === mappings[name]) ?? null}
+                                            onChange={(_, v) => onChange({ ...mappings, [name]: v?.id ?? '' })}
+                                            renderInput={(params) => (
+                                                <TextField
+                                                    {...params}
+                                                    size="small"
+                                                    error={!mappings[name]}
+                                                    placeholder="역 선택"
+                                                    helperText={noteText}
+                                                />
+                                            )}
+                                            sx={{ minWidth: { xs: 200, sm: 280 } }}
+                                        />
+                                    </TableCell>
+                                </TableRow>
+                            )
+                        })}
+                    </TableBody>
+                </Table>
+            </Box>
         </Box>
     )
 }
@@ -322,6 +326,8 @@ export const ExcelMappingDialog = ({
     stations,
     onSuccess,
 }: ExcelMappingDialogProps) => {
+    const theme = useTheme()
+    const fullScreen = useMediaQuery(theme.breakpoints.down('sm'))
     const [prefix, setPrefix] = useState('')
     const [stationMappings, setStationMappings] = useState<Record<string, string>>({})
     const [startMappings, setStartMappings] = useState<Record<string, string>>({})
@@ -509,14 +515,14 @@ export const ExcelMappingDialog = ({
     }
 
     return (
-        <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="md" fullWidth>
+        <Dialog fullScreen={fullScreen} open={open} onClose={loading ? undefined : onClose} maxWidth="md" fullWidth>
             <DialogTitle>시간표 매핑 및 업로드</DialogTitle>
             <DialogContent dividers>
                 {preview && <TimetableImportPreviewPanel preview={preview} />}
                 <Box sx={{ display: preview ? 'none' : 'block' }}>
                     {workbook && sheetMappings && (
                         <Box sx={{ mb: 3 }}>
-                            <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>시트 매핑</Typography>
+                            <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 700 }}>시트 매핑</Typography>
                             <Box sx={{
                                 display: 'grid',
                                 gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
@@ -541,13 +547,13 @@ export const ExcelMappingDialog = ({
                             </Box>
                         </Box>
                     )}
-                    <Box sx={{ mb: 2, display: 'flex', gap: 1, alignItems: 'center' }}>
+                    <Box sx={{ mb: 2, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
                         <TextField
                             label="노선 접두사 (예: K4, K2)"
                             value={prefix}
                             onChange={(e) => setPrefix(e.target.value)}
                             size="small"
-                            sx={{ width: 220 }}
+                            sx={{ width: { xs: '100%', sm: 220 } }}
                         />
                         <Button onClick={autoMap} variant="outlined" size="small">
                             자동 매핑

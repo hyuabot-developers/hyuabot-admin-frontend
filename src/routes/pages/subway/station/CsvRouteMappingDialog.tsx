@@ -19,6 +19,8 @@ import {
     TextField,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useState } from 'react'
 
 import {
@@ -176,6 +178,8 @@ export const CsvRouteMappingDialog = ({
     existingStationIDs,
     onSuccess,
 }: CsvRouteMappingDialogProps) => {
+    const theme = useTheme()
+    const fullScreen = useMediaQuery(theme.breakpoints.down('sm'))
     const [rows, setRows] = useState<ParsedStationRow[]>([])
     const [routeMappings, setRouteMappings] = useState<Record<string, number | null>>({})
     const [forceOverwrite, setForceOverwrite] = useState(false)
@@ -254,7 +258,7 @@ export const CsvRouteMappingDialog = ({
     }
 
     return (
-        <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="md" fullWidth>
+        <Dialog fullScreen={fullScreen} open={open} onClose={loading ? undefined : onClose} maxWidth="md" fullWidth>
             <DialogTitle>지하철역 CSV 업로드</DialogTitle>
             <DialogContent dividers>
                 <Box sx={{ mb: 2 }}>
@@ -280,40 +284,42 @@ export const CsvRouteMappingDialog = ({
                         label="외부코드 역순으로 순서 매기기"
                     />
                 </Box>
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell sx={{ width: '40%' }}>CSV 호선</TableCell>
-                            <TableCell>DB 노선 매핑</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {lineNames.map((lineName) => (
-                            <TableRow key={lineName}>
-                                <TableCell>{lineName}</TableCell>
-                                <TableCell>
-                                    <Autocomplete
-                                        size="small"
-                                        options={routes}
-                                        getOptionLabel={(route) => `${route.name} (${route.id})`}
-                                        value={routes.find((route) => route.id === routeMappings[lineName]) ?? null}
-                                        onChange={(_, value) => setRouteMappings({
-                                            ...routeMappings,
-                                            [lineName]: value?.id ?? null,
-                                        })}
-                                        renderInput={(params) => (
-                                            <TextField
-                                                {...params}
-                                                size="small"
-                                                placeholder="업로드하지 않음"
-                                            />
-                                        )}
-                                    />
-                                </TableCell>
+                <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+                    <Table size="small">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell sx={{ width: '40%' }}>CSV 호선</TableCell>
+                                <TableCell>DB 노선 매핑</TableCell>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHead>
+                        <TableBody>
+                            {lineNames.map((lineName) => (
+                                <TableRow key={lineName}>
+                                    <TableCell>{lineName}</TableCell>
+                                    <TableCell>
+                                        <Autocomplete
+                                            size="small"
+                                            options={routes}
+                                            getOptionLabel={(route) => `${route.name} (${route.id})`}
+                                            value={routes.find((route) => route.id === routeMappings[lineName]) ?? null}
+                                            onChange={(_, value) => setRouteMappings({
+                                                ...routeMappings,
+                                                [lineName]: value?.id ?? null,
+                                            })}
+                                            renderInput={(params) => (
+                                                <TextField
+                                                    {...params}
+                                                    size="small"
+                                                    placeholder="업로드하지 않음"
+                                                />
+                                            )}
+                                        />
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </Box>
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose} disabled={loading}>취소</Button>

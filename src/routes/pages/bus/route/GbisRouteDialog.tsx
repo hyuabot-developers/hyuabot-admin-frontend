@@ -14,6 +14,8 @@ import {
     TextField,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useState } from 'react'
 
 import { createBusRoute, createBusStop } from '../../../../service/network/bus.ts'
@@ -35,6 +37,8 @@ interface GbisRouteDialogProps {
 }
 
 export const GbisRouteDialog = ({ open, onClose, onSuccess, existingStopIDs }: GbisRouteDialogProps) => {
+    const theme = useTheme()
+    const fullScreen = useMediaQuery(theme.breakpoints.down('sm'))
     const [keyword, setKeyword] = useState('')
     const [searchResults, setSearchResults] = useState<GbisRoute[]>([])
     const [selectedDetail, setSelectedDetail] = useState<GbisRouteDetail | null>(null)
@@ -140,7 +144,7 @@ export const GbisRouteDialog = ({ open, onClose, onSuccess, existingStopIDs }: G
     }
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth='md' fullWidth>
+        <Dialog fullScreen={fullScreen} open={open} onClose={handleClose} maxWidth='md' fullWidth>
             <DialogTitle>GBIS 노선 검색</DialogTitle>
             <DialogContent>
                 <Box sx={{ display: 'flex', gap: 1, mb: 2, mt: 1 }}>
@@ -164,7 +168,7 @@ export const GbisRouteDialog = ({ open, onClose, onSuccess, existingStopIDs }: G
                 {error && <Alert severity='error' sx={{ mb: 2 }}>{error}</Alert>}
                 {searching && <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}><CircularProgress /></Box>}
                 {!searching && searchResults.length > 0 && (
-                    <List dense sx={{ maxHeight: 240, overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 1, mb: 2 }}>
+                    <List dense sx={{ maxHeight: 240, overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2 }}>
                         {searchResults.map((route) => (
                             <ListItemButton
                                 key={route.routeId}
@@ -181,7 +185,7 @@ export const GbisRouteDialog = ({ open, onClose, onSuccess, existingStopIDs }: G
                 )}
                 {loadingDetail && <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}><CircularProgress /></Box>}
                 {!loadingDetail && selectedDetail && (
-                    <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                    <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
                         <Typography variant='subtitle1' gutterBottom sx={{
                             fontWeight: 'bold'
                         }}>

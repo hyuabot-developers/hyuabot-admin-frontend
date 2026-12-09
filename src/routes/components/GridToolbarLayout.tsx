@@ -13,6 +13,10 @@ import { reportError } from '../../utility/reportError.ts'
  * set on individual filters are overridden here so that every toolbar behaves the same way.
  */
 export const GridToolbarLayout = styled(Toolbar)(({ theme }) => ({
+    // 기본 Toolbar는 flex-basis가 1px이라 필터가 여러 줄로 감기면 열 헤더를 덮는다.
+    '&&': {
+        flex: '0 0 auto',
+    },
     display: 'flex',
     flexWrap: 'wrap',
     alignItems: 'center',

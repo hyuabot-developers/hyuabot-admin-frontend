@@ -116,7 +116,7 @@ export default function SubwayRealtimePage() {
         {
             field: 'direction',
             headerName: '방향',
-            width: 60,
+            width: 72,
             type: 'string',
             valueFormatter: headingFormatter,
             editable: false,
@@ -135,7 +135,7 @@ export default function SubwayRealtimePage() {
         {
             field: 'trainNumber',
             headerName: '열차 번호',
-            width: 75,
+            width: 96,
             type: 'string',
             editable: false,
             headerAlign: 'center',
@@ -162,7 +162,7 @@ export default function SubwayRealtimePage() {
         {
             field: 'status',
             headerName: '상태',
-            width: 30,
+            width: 72,
             type: 'string',
             valueFormatter: statusFormatter,
             editable: false,
@@ -190,7 +190,7 @@ export default function SubwayRealtimePage() {
         {
             field: 'isExpress',
             headerName: '급행',
-            width: 30,
+            width: 72,
             type: 'boolean',
             editable: false,
             headerAlign: 'center',
@@ -202,7 +202,7 @@ export default function SubwayRealtimePage() {
         {
             field: 'isLast',
             headerName: '막차',
-            width: 30,
+            width: 72,
             type: 'boolean',
             editable: false,
             headerAlign: 'center',

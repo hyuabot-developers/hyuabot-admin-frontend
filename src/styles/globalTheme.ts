@@ -1,4 +1,6 @@
 import { alpha, createTheme } from '@mui/material'
+import { koKR as materialKoKR } from '@mui/material/locale'
+import { koKR as dataGridKoKR } from '@mui/x-data-grid/locales'
 import type {} from '@mui/x-data-grid/themeAugmentation'
 
 // Godo ships only 400 and 700, so the type scale sticks to those two weights.
@@ -302,4 +304,4 @@ export const globalTheme = createTheme({
             },
         },
     },
-})
+}, dataGridKoKR, materialKoKR)

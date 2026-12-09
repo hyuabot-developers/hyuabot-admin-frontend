@@ -1,23 +1,30 @@
-import { Divider, Paper, Stack, Typography } from '@mui/material'
+import { Box, Paper, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 
 export function SettingsCard({ icon, title, children }: { icon?: ReactNode, title: string, children: ReactNode }) {
     return (
-        <Paper variant='outlined' sx={{ p: { xs: 2.5, sm: 3 }, mb: 2.5, borderRadius: 3 }}>
-            <Stack
-                direction='row'
-                spacing={1}
+        <Paper variant='outlined' component='section' sx={{ mb: 2.5, borderRadius: 3, overflow: 'hidden' }}>
+            <Box
                 sx={{
+                    display: 'flex',
                     alignItems: 'center',
-                    mb: 1.5
+                    gap: 1.25,
+                    px: { xs: 2, sm: 3 },
+                    py: 1.75,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'action.hover',
                 }}>
-                {icon}
-                <Typography variant='subtitle1' sx={{
-                    fontWeight: 750
-                }}>{title}</Typography>
-            </Stack>
-            <Divider sx={{ mb: 2.5 }} />
-            {children}
+                {icon && (
+                    <Box aria-hidden sx={{ display: 'grid', placeItems: 'center', color: 'primary.main', '& svg': { fontSize: 22 } }}>
+                        {icon}
+                    </Box>
+                )}
+                <Typography variant='subtitle1' component='h2'>{title}</Typography>
+            </Box>
+            <Box sx={{ p: { xs: 2, sm: 3 } }}>
+                {children}
+            </Box>
         </Paper>
     )
 }

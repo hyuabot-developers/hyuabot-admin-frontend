@@ -1,7 +1,8 @@
 import DirectionsBusFilledRoundedIcon from '@mui/icons-material/DirectionsBusFilledRounded'
-import { Alert, Box, Chip, Paper, Skeleton, Stack, Typography } from '@mui/material'
+import { Alert, Box, Chip, Paper, Skeleton, Typography } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 
+import { SectionHeader, tint } from './ui.tsx'
 import { getShuttleStopPresence, ShuttlePresenceResponse } from '../../../service/network/shuttle.ts'
 
 const POLL_INTERVAL_MS = 30_000
@@ -60,50 +61,67 @@ export function ShuttlePresencePanel() {
     const total = (data?.stops ?? []).reduce((sum, stop) => sum + stop.viewerCount, 0)
 
     return (
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 3 } }}>
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                    <DirectionsBusFilledRoundedIcon color="primary" />
-                    <Typography variant="h6" component="h2">셔틀 실시간 시청자</Typography>
-                </Stack>
-                {data && <Chip size="small" color="primary" label={`총 ${total}명`} />}
-            </Stack>
-
-            {error && <Alert severity="warning" sx={{ mt: 2 }}>{error}</Alert>}
-
-            <Box sx={{ display: 'grid', gridTemplateColumns: gridColumns, gap: 1.5, mt: 2 }}>
-                {loading && !data
-                    ? Array.from({ length: 6 }).map((_, index) => (
-                        <Skeleton key={index} variant="rounded" height={72} />
-                    ))
-                    : Object.entries(STOP_LABELS).map(([stopId, label]) => {
-                        const viewerCount = data?.stops.find((stop) => stop.stopId === stopId)?.viewerCount ?? 0
-                        return (
-                            <Box
-                                key={stopId}
-                                sx={{
-                                    p: 1.5,
-                                    border: '1px solid',
-                                    borderColor: 'divider',
-                                    borderRadius: 2,
-                                    textAlign: 'center',
-                                }}
-                            >
-                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>{label}</Typography>
-                                <Typography variant="h5" sx={{ mt: 0.5 }}>{viewerCount}</Typography>
-                            </Box>
-                        )
-                    })}
+        <Paper variant="outlined" component="section" aria-labelledby="shuttle-presence-title" sx={{ overflow: 'hidden' }}>
+            <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 2, borderBottom: 1, borderColor: 'divider' }}>
+                <SectionHeader
+                    id="shuttle-presence-title"
+                    title="셔틀 실시간 시청자"
+                    description="정류장별로 셔틀 도착 정보를 보고 있는 사용자 수입니다. 30초마다 갱신됩니다."
+                    icon={<DirectionsBusFilledRoundedIcon />}
+                    action={data && <Chip color="primary" label={`총 ${total}명`} />}
+                />
             </Box>
 
-            {data && (
-                <Typography
-                    variant="caption"
-                    sx={{ color: 'text.secondary', textAlign: 'right', display: 'block', mt: 2 }}
-                >
-                    마지막 갱신 {timeFormatter.format(new Date(data.updatedAt))}
-                </Typography>
-            )}
+            <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+                {error && <Alert severity="warning" sx={{ mb: 2 }}>{error}</Alert>}
+
+                <Box sx={{ display: 'grid', gridTemplateColumns: gridColumns, gap: { xs: 1, sm: 1.5 } }}>
+                    {loading && !data
+                        ? Array.from({ length: 6 }).map((_, index) => (
+                            <Skeleton key={index} variant="rounded" height={76} />
+                        ))
+                        : Object.entries(STOP_LABELS).map(([stopId, label]) => {
+                            const viewerCount = data?.stops.find((stop) => stop.stopId === stopId)?.viewerCount ?? 0
+                            return (
+                                <Box
+                                    key={stopId}
+                                    sx={{
+                                        px: 1.5,
+                                        py: 1.25,
+                                        border: 1,
+                                        borderColor: viewerCount > 0 ? tint('primary', 0.35) : 'divider',
+                                        bgcolor: viewerCount > 0 ? tint('primary', 0.06) : 'transparent',
+                                        borderRadius: 2,
+                                        minWidth: 0,
+                                    }}
+                                >
+                                    <Typography variant="caption" noWrap sx={{ color: 'text.secondary', display: 'block' }}>{label}</Typography>
+                                    <Typography
+                                        sx={{
+                                            mt: 0.25,
+                                            fontSize: { xs: '1.375rem', sm: '1.5rem' },
+                                            fontWeight: 700,
+                                            lineHeight: 1.2,
+                                            color: viewerCount > 0 ? 'primary.main' : 'text.primary',
+                                        }}
+                                    >
+                                        {viewerCount}
+                                        <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 0.5 }}>명</Typography>
+                                    </Typography>
+                                </Box>
+                            )
+                        })}
+                </Box>
+
+                {data && (
+                    <Typography
+                        variant="caption"
+                        sx={{ color: 'text.secondary', textAlign: 'right', display: 'block', mt: 1.5 }}
+                    >
+                        마지막 갱신 {timeFormatter.format(new Date(data.updatedAt))}
+                    </Typography>
+                )}
+            </Box>
         </Paper>
     )
 }

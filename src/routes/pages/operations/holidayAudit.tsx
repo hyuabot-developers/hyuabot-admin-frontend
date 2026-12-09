@@ -27,6 +27,7 @@ import {
     HolidayAuditIssue,
 } from '../../../service/network/overview.ts'
 import { PageLayout } from '../../components/PageLayout.tsx'
+import { IconTile, SectionHeader, StatTile } from '../dashboard/ui.tsx'
 
 type SeverityFilter = 'ALL' | HolidayAuditIssue['severity']
 
@@ -69,50 +70,6 @@ const serviceLabels: Record<HolidayAuditIssue['service'], string> = {
     subway: '전철',
 }
 
-function SummaryCard({
-    label,
-    value,
-    tone,
-    icon,
-}: {
-    label: string
-    value: string | number
-    tone: 'error' | 'warning' | 'success'
-    icon: React.ReactNode
-}) {
-    return (
-        <Paper variant="outlined" sx={{ p: 2.25, minWidth: 0 }}>
-            <Stack
-                direction="row"
-                sx={{
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: 1
-                }}>
-                <Box>
-                    <Typography variant="body2" sx={{
-                        color: 'text.secondary'
-                    }}>
-                        {label}
-                    </Typography>
-                    <Typography
-                        variant="h4"
-                        component="p"
-                        sx={{
-                            fontWeight: 750,
-                            mt: 0.5
-                        }}>
-                        {value}
-                    </Typography>
-                </Box>
-                <Box sx={{ color: `${tone}.main`, display: 'flex' }}>
-                    {icon}
-                </Box>
-            </Stack>
-        </Paper>
-    )
-}
-
 function IssueCard({ issue }: { issue: HolidayAuditIssue }) {
     const navigate = useNavigate()
     const error = issue.severity === 'ERROR'
@@ -123,6 +80,7 @@ function IssueCard({ issue }: { issue: HolidayAuditIssue }) {
             sx={{
                 borderLeft: 4,
                 borderLeftColor: error ? 'error.main' : 'warning.main',
+                transition: 'border-color 120ms ease',
             }}
         >
             <CardContent
@@ -169,9 +127,9 @@ function IssueCard({ issue }: { issue: HolidayAuditIssue }) {
                             </Typography>
                         </Stack>
                         <Typography
-                            variant="h6"
-                            component="h2"
-                            sx={{ overflowWrap: 'anywhere' }}
+                            variant="subtitle1"
+                            component="h3"
+                            sx={{ overflowWrap: 'anywhere', lineHeight: 1.5 }}
                         >
                             {issue.message}
                         </Typography>
@@ -205,28 +163,29 @@ function SummaryGrid({
 }) {
     if (loading) {
         return Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} variant="rounded" height={116} />
+            <Skeleton key={index} variant="rounded" height={96} />
         ))
     }
     return (
         <>
-            <SummaryCard
+            <StatTile
                 label="즉시 확인"
                 value={counts.ERROR}
                 tone="error"
-                icon={<ErrorOutlineRoundedIcon fontSize="large" />}
+                icon={<ErrorOutlineRoundedIcon />}
             />
-            <SummaryCard
+            <StatTile
                 label="사전 확인"
                 value={counts.WARNING}
                 tone="warning"
-                icon={<WarningAmberRoundedIcon fontSize="large" />}
+                icon={<WarningAmberRoundedIcon />}
             />
-            <SummaryCard
+            <StatTile
                 label="공휴일 마지막 동기화"
                 value={formatDateTime(audit?.lastSuccessAt ?? null)}
                 tone="success"
-                icon={<SyncRoundedIcon fontSize="large" />}
+                icon={<SyncRoundedIcon />}
+                compactValue
             />
         </>
     )
@@ -268,8 +227,10 @@ function IssueResults({
                 variant="outlined"
                 sx={{ p: { xs: 3, sm: 5 }, textAlign: 'center' }}
             >
-                <CheckCircleRoundedIcon color="success" sx={{ fontSize: 48 }} />
-                <Typography variant="h6" sx={{ mt: 1 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <IconTile tone="success" size={56}><CheckCircleRoundedIcon /></IconTile>
+                </Box>
+                <Typography variant="h6" component="p" sx={{ mt: 1.5 }}>
                     향후 90일의 휴일 시간표 설정이 정상입니다.
                 </Typography>
                 <Typography
@@ -346,7 +307,7 @@ export default function HolidayAuditPage() {
                 </Button>
             }
         >
-            <Stack spacing={3} sx={{ pb: 4 }}>
+            <Stack spacing={{ xs: 2.5, sm: 3 }}>
                 <Alert severity="info" icon={<SyncRoundedIcon />}>
                     노선버스·전철은 공식 공휴일에 휴일 시간표를 사용합니다.
                     셔틀은 날짜별로 ‘주말 운행’ 또는 ‘운행 안 함’을 결정하고,
@@ -370,10 +331,11 @@ export default function HolidayAuditPage() {
                     sx={{
                         display: 'grid',
                         gridTemplateColumns: {
-                            xs: '1fr',
-                            sm: 'repeat(3, minmax(0, 1fr))',
+                            xs: 'repeat(2, minmax(0, 1fr))',
+                            md: 'repeat(3, minmax(0, 1fr))',
                         },
-                        gap: 2,
+                        gap: { xs: 1.5, sm: 2 },
+                        '& > :nth-of-type(3)': { gridColumn: { xs: '1 / -1', md: 'auto' } },
                     }}
                 >
                     <SummaryGrid
@@ -392,26 +354,12 @@ export default function HolidayAuditPage() {
                             gap: 1.5,
                             mb: 1.5
                         }}>
-                        <Box>
-                            <Typography
-                                id="holiday-issues-title"
-                                variant="h5"
-                                component="h2"
-                                sx={{
-                                    fontWeight: 700
-                                }}
-                            >
-                                점검 항목
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    color: 'text.secondary',
-                                    mt: 0.5
-                                }}>
-                                운행일 3일 이내 문제는 즉시 확인으로 표시됩니다.
-                            </Typography>
-                        </Box>
+                        <SectionHeader
+                            id="holiday-issues-title"
+                            title="점검 항목"
+                            description="운행일 3일 이내 문제는 즉시 확인으로 표시됩니다."
+                            icon={<RuleRoundedIcon />}
+                        />
                         <Stack
                             direction="row"
                             role="group"
@@ -439,6 +387,7 @@ export default function HolidayAuditPage() {
                                     variant={
                                         filter === value ? 'filled' : 'outlined'
                                     }
+                                    aria-pressed={filter === value}
                                     onClick={() => setFilter(value)}
                                 />
                             ))}
