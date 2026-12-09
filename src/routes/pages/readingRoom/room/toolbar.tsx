@@ -1,11 +1,12 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { v4 as uuidv4 } from 'uuid'
 
 import { CampusResponse, getCampusList } from '../../../../service/network/campus.ts'
 import { getReadingRoomList, ReadingRoomResponse } from '../../../../service/network/readingRoom.ts'
 import { useReadingRoomItemGridModelStore, useReadingRoomItemStore } from '../../../../stores/readingRoom.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useReadingRoomItemStore()
@@ -70,13 +71,13 @@ export const GridToolbar = () => {
         }))
     }
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-            <ToolbarButton onClick={fetchReadingRoom}>
+        <GridToolbarLayout>
+            <GridToolbarAction label="새로고침" onClick={fetchReadingRoom}>
                 <RefreshIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }

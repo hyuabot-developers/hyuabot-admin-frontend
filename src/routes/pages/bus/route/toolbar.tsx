@@ -1,13 +1,14 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import SearchIcon from '@mui/icons-material/Search'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
 import { GbisRouteDialog } from './GbisRouteDialog.tsx'
 import { BusRouteResponse, BusStopResponse, getBusRoutes, getBusStops } from '../../../../service/network/bus.ts'
 import { BusStop, useBusRouteGridModelStore, useBusRouteStore } from '../../../../stores/bus.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useBusRouteStore()
@@ -88,22 +89,22 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-            <ToolbarButton onClick={() => setDialogOpen(true)}>
+        <GridToolbarLayout>
+            <GridToolbarAction label="GBIS에서 검색" onClick={() => setDialogOpen(true)}>
                 <SearchIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={fetchBusRoute}>
+            </GridToolbarAction>
+            <GridToolbarAction label="새로고침" onClick={fetchBusRoute}>
                 <RefreshIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
+            </GridToolbarAction>
             <GbisRouteDialog
                 open={dialogOpen}
                 onClose={() => setDialogOpen(false)}
                 onSuccess={fetchBusRoute}
                 existingStopIDs={useBusRouteStore.getState().stops.map((s) => s.stopID)}
             />
-        </Toolbar>
+        </GridToolbarLayout>
     )
 }

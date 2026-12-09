@@ -1,12 +1,13 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import { Autocomplete, TextField } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { v4 as uuidv4 } from 'uuid'
 
 import { getCafeteriaMenuList, MenuResponse } from '../../../../service/network/cafeteria.ts'
 import { useCafeteriaMenuGridModelStore, useCafeteriaMenuStore } from '../../../../stores/cafeteria.ts'
 import { reportError } from '../../../../utility/reportError.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useCafeteriaMenuStore()
@@ -67,7 +68,7 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+        <GridToolbarLayout>
             <Autocomplete
                 size="small"
                 disablePortal={true}
@@ -78,12 +79,12 @@ export const GridToolbar = () => {
                     parseInt(value ? value.match(/\(([^)]+)\)/)?.[1] || '0' : '0', 10)
                 )}
             />
-            <ToolbarButton onClick={refreshMenu}>
+            <GridToolbarAction label="새로고침" onClick={refreshMenu}>
                 <RefreshIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }

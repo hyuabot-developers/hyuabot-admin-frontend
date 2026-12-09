@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
 import { Autocomplete, TextField } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { useEffect, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -20,6 +20,7 @@ import {
     useBusRouteStopStore,
 } from '../../../../stores/bus.ts'
 import { reportError } from '../../../../utility/reportError.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useBusRouteStopStore()
@@ -127,7 +128,7 @@ export const GridToolbar = () => {
         fetchBusRouteStop().catch(reportError)
     }, [])
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+        <GridToolbarLayout>
             <Autocomplete
                 size="small"
                 disablePortal={true}
@@ -138,21 +139,20 @@ export const GridToolbar = () => {
                     rowStore.routes.find((route) => route.name === value)?.routeID || 0
                 )}
             />
-            <ToolbarButton
+            <GridToolbarAction label="GBIS에서 검색"
                 onClick={() => setDialogOpen(true)}
-                disabled={!rowStore.selectedRouteID}
-            >
+                disabled={!rowStore.selectedRouteID}>
                 <SearchIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
+            </GridToolbarAction>
             <GbisRouteStopDialog
                 open={dialogOpen}
                 onClose={() => setDialogOpen(false)}
                 onSuccess={() => rowStore.selectedRouteID && fetchStopsByRoute(rowStore.selectedRouteID)}
                 routeID={rowStore.selectedRouteID ?? 0}
             />
-        </Toolbar>
+        </GridToolbarLayout>
     )
 }

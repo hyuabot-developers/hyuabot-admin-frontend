@@ -12,19 +12,31 @@ export function DataGridPage({ children }: DataGridPageProps) {
                 display: 'flex',
                 flex: 1,
                 flexDirection: 'column',
-                minHeight: 420,
+                minHeight: 0,
                 width: '100%',
                 minWidth: 0,
-                bgcolor: 'background.default',
-                '& > :last-child': {
-                    flex: 1,
-                    minHeight: 0,
-                },
-                '& .MuiDataGrid-root': {
-                    borderRadius: 0,
-                },
+                boxSizing: 'border-box',
+                p: { xs: 1, sm: 2, lg: 3 },
             }}>
-            {children}
+            <Box
+                sx={{
+                    display: 'flex',
+                    flex: 1,
+                    flexDirection: 'column',
+                    minHeight: 420,
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    bgcolor: 'background.paper',
+                    border: 1,
+                    borderColor: 'divider',
+                    borderRadius: { xs: 2, sm: 3 },
+                    '& > :last-child': {
+                        flex: 1,
+                        minHeight: 0,
+                    },
+                }}>
+                {children}
+            </Box>
         </Box>
     )
 }

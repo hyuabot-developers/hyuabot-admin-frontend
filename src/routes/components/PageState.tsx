@@ -18,11 +18,17 @@ export function PageState({ loading = false, label, icon }: PageStateProps) {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 1,
+                gap: 1.5,
+                px: 2,
+                textAlign: 'center',
                 color: 'text.secondary',
             }}>
-            {loading ? <CircularProgress aria-label={label} /> : icon}
-            {!loading && <Typography>{label}</Typography>}
+            {loading ? <CircularProgress size={32} aria-label={label} /> : icon && (
+                <Box sx={{ display: 'grid', placeItems: 'center', width: 56, height: 56, borderRadius: '50%', bgcolor: 'action.hover', '& svg': { fontSize: 28 } }}>
+                    {icon}
+                </Box>
+            )}
+            <Typography variant='body2' sx={{ color: 'text.secondary' }}>{label}</Typography>
         </Box>
     )
 }

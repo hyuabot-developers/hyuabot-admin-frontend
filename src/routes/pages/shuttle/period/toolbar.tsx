@@ -1,12 +1,13 @@
 
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { Toolbar, ToolbarButton, GridRowModes, GridRowModesModel } from '@mui/x-data-grid'
+import { GridRowModes, GridRowModesModel } from '@mui/x-data-grid'
 import dayjs from 'dayjs'
 import { v4 as uuidv4 } from 'uuid'
 
 import { getShuttlePeriod, ShuttlePeriodResponse } from '../../../../service/network/shuttle.ts'
 import { ShuttlePeriod, useShuttlePeriodGridModelStore, useShuttlePeriodStore } from '../../../../stores/shuttle.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useShuttlePeriodStore()
@@ -55,13 +56,13 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar>
-            <ToolbarButton color="primary" onClick={fetchShuttlePeriod}>
+        <GridToolbarLayout>
+            <GridToolbarAction label="새로고침" onClick={fetchShuttlePeriod}>
                 <RefreshIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }

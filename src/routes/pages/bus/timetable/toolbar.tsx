@@ -1,12 +1,13 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import { Autocomplete, TextField } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { v4 as uuidv4 } from 'uuid'
 
 import { BusTimetableResponse, getBusTimetables } from '../../../../service/network/bus.ts'
 import { useBusTimetableGridModelStore, useBusTimetableStore } from '../../../../stores/bus.ts'
 import { reportError } from '../../../../utility/reportError.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useBusTimetableStore()
@@ -76,7 +77,7 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+        <GridToolbarLayout>
             <Autocomplete
                 size="small"
                 disablePortal={true}
@@ -97,16 +98,16 @@ export const GridToolbar = () => {
                     rowStore.routeStops.find((stop) => stop.name === value)?.stopID || 0
                 )}
             />
-            <ToolbarButton onClick={addRowButtonClicked}>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => {
+            </GridToolbarAction>
+            <GridToolbarAction label="새로고침" onClick={() => {
                 if (rowStore.selectedRouteID && rowStore.selectedStopID) {
                     fetchBusTimetable(rowStore.selectedRouteID, rowStore.selectedStopID).catch(reportError)
                 }
             }}>
                 <RefreshIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }
