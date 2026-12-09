@@ -20,7 +20,7 @@ import {
     usePublicHolidayGridModelStore,
     usePublicHolidayStore,
 } from '../../../../stores/publicHoliday.ts'
-import { createCrudGridActionsColumn } from '../../../components/CrudGridActions.tsx'
+import { useCrudGridColumns } from '../../../components/CrudGridActions.tsx'
 import { DataGridPage } from '../../../components/DataGridPage.tsx'
 import { GridFeedback } from '../../../components/GridFeedback.tsx'
 
@@ -103,16 +103,21 @@ export const PublicHolidayGrid = (props: GridProps) => {
         rowModesModelStore.setRowModesModel(newRowModesModel)
     }
 
-    const columns = [
-        ...props.columns,
-        createCrudGridActionsColumn({
-            rowModesModel: rowModesModelStore.rowModesModel,
-            onEdit: editRowButtonClicked,
-            onSave: saveRowButtonClicked,
-            onCancel: cancelRowButtonClicked,
-            onDelete: deleteRowButtonClicked,
-        }),
-    ]
+    const columns = useCrudGridColumns(props.columns, {
+
+        rowModesModel: rowModesModelStore.rowModesModel,
+
+        onEdit: editRowButtonClicked,
+
+        onSave: saveRowButtonClicked,
+
+        onCancel: cancelRowButtonClicked,
+
+        onDelete: deleteRowButtonClicked,
+
+        onDeleteError: () => setErrorSnackbarContent('데이터 삭제에 실패했습니다.'),
+
+    })
 
     return (
         <DataGridPage>
@@ -131,6 +136,7 @@ export const PublicHolidayGrid = (props: GridProps) => {
                 onRowModesModelChange={rowModesModelChanged}
                 onRowEditStop={rowEditStopped}
                 processRowUpdate={updateRowProcess}
+                onProcessRowUpdateError={() => setErrorSnackbarContent('데이터 저장에 실패했습니다.')}
                 slots={{ toolbar: GridToolbar }}
             />
         </DataGridPage>
