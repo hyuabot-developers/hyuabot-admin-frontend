@@ -188,6 +188,11 @@ export const managementSections: ManagementSection[] = [
                 path: 'menu',
                 load: () => import('./pages/cafeteria/menu'),
             },
+            {
+                label: '제보 관리',
+                path: 'report',
+                load: () => import('./pages/cafeteria/report'),
+            },
         ],
     },
     {
