@@ -1,5 +1,4 @@
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { Toolbar, ToolbarButton } from '@mui/x-data-grid'
 import { v4 as uuidv4 } from 'uuid'
 
 import {
@@ -13,6 +12,7 @@ import {
 import {
     useSubwayRealtimeStore,
 } from '../../../../stores/subway.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 
 export const GridToolbar = () => {
@@ -74,10 +74,10 @@ export const GridToolbar = () => {
         }
     }
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-            <ToolbarButton onClick={fetchSubwayRealtime}>
+        <GridToolbarLayout>
+            <GridToolbarAction label="새로고침" onClick={fetchSubwayRealtime}>
                 <RefreshIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }

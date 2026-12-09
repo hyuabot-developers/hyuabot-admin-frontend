@@ -14,6 +14,8 @@ import {
     ListItemText,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useState } from 'react'
 
 import { createBusRouteStop, createBusStop } from '../../../../service/network/bus.ts'
@@ -29,6 +31,8 @@ interface GbisRouteStopDialogProps {
 }
 
 export const GbisRouteStopDialog = ({ open, onClose, onSuccess, routeID }: GbisRouteStopDialogProps) => {
+    const theme = useTheme()
+    const fullScreen = useMediaQuery(theme.breakpoints.down('sm'))
     const [stations, setStations] = useState<GbisRouteStation[]>([])
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
     const [loading, setLoading] = useState(false)
@@ -115,7 +119,7 @@ export const GbisRouteStopDialog = ({ open, onClose, onSuccess, routeID }: GbisR
     }
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
+        <Dialog fullScreen={fullScreen} open={open} onClose={handleClose} maxWidth='sm' fullWidth>
             <DialogTitle>GBIS 경유 정류장 추가</DialogTitle>
             <DialogContent>
                 {error && <Alert severity='error' sx={{ mb: 2 }}>{error}</Alert>}
@@ -125,7 +129,7 @@ export const GbisRouteStopDialog = ({ open, onClose, onSuccess, routeID }: GbisR
                     </Box>
                 )}
                 {!loading && stations.length > 0 && (
-                    <List dense sx={{ maxHeight: 400, overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                    <List dense sx={{ maxHeight: 400, overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
                         {stations.map((station) => {
                             const stopID = parseInt(station.stationId)
                             const alreadyInRoute = routeStopIDs.has(stopID)

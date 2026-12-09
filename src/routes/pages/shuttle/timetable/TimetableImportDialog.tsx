@@ -9,6 +9,8 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useState } from 'react'
 import * as XLSX from 'xlsx'
 
@@ -43,6 +45,8 @@ const parseWeekday = (value: unknown): boolean | null => {
 }
 
 export function ShuttleTimetableImportDialog({ open, file, onClose, onSuccess }: Props) {
+    const theme = useTheme()
+    const fullScreen = useMediaQuery(theme.breakpoints.down('sm'))
     const [entries, setEntries] = useState<ShuttleTimetableImportEntry[]>([])
     const [parseErrors, setParseErrors] = useState<string[]>([])
     const [preview, setPreview] = useState<TimetableImportPreview | null>(null)
@@ -108,7 +112,7 @@ export function ShuttleTimetableImportDialog({ open, file, onClose, onSuccess }:
     const primaryDisabled = loading || parseErrors.length > 0 || entries.length === 0 || Boolean(preview && !preview.previewID)
 
     return (
-        <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="md" fullWidth>
+        <Dialog fullScreen={fullScreen} open={open} onClose={loading ? undefined : onClose} maxWidth="md" fullWidth>
             <DialogTitle>셔틀 시간표 일괄 업로드</DialogTitle>
             <DialogContent dividers>
                 <Stack spacing={2}>

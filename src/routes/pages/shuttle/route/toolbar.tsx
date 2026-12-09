@@ -1,11 +1,12 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import { Button } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { v4 as uuidv4 } from 'uuid'
 
 import { getShuttleRoute, ShuttleRouteResponse } from '../../../../service/network/shuttle.ts'
 import { useShuttleRouteStore, useShuttleRouteGridModelStore } from '../../../../stores/shuttle.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 
 export const GridToolbar = () => {
@@ -51,13 +52,13 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-            <ToolbarButton onClick={fetchShuttleRoute}>
+        <GridToolbarLayout>
+            <GridToolbarAction label="새로고침" onClick={fetchShuttleRoute}>
                 <RefreshIcon />
-            </ToolbarButton>
+            </GridToolbarAction>
             <Button onClick={addRowButtonClicked}>
                 <AddIcon />
             </Button>
-        </Toolbar>
+        </GridToolbarLayout>
     )
 }

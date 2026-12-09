@@ -1,6 +1,6 @@
 import AddIcon from '@mui/icons-material/Add'
 import { Autocomplete, TextField } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { useEffect } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -15,6 +15,7 @@ import {
     useShuttleRouteStopGridModelStore,
 } from '../../../../stores/shuttle.ts'
 import { reportError } from '../../../../utility/reportError.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useShuttleRouteStopStore()
@@ -80,7 +81,7 @@ export const GridToolbar = () => {
         fetchShuttleRoute().catch(reportError)
     }, [])
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+        <GridToolbarLayout>
             <Autocomplete
                 size="small"
                 disablePortal={true}
@@ -89,9 +90,9 @@ export const GridToolbar = () => {
                 renderInput={(params) => <TextField {...params} label="셔틀버스 노선" />}
                 onChange={(_, value) => onChangeSelectedRoute(value)}
             />
-            <ToolbarButton onClick={addRowButtonClicked}>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }

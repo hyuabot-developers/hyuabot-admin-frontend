@@ -63,7 +63,7 @@ export function OperationalAlerts() {
                 <Alert severity={guidance.severity} icon={state === 'checking' ? <CircularProgress size={20} /> : undefined}>
                     {guidance.message}
                 </Alert>
-                <Box>
+                <Box sx={{ '& > .MuiButton-root': { width: { xs: '100%', sm: 'auto' } } }}>
                     {state === 'enabled' ? (
                         <Button
                             variant='outlined'

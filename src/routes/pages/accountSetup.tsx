@@ -59,8 +59,8 @@ export default function AccountSetup() {
     }
 
     return (
-        <Box sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', bgcolor: 'background.default', p: 2 }}>
-            <Paper variant='outlined' sx={{ width: '100%', maxWidth: 480, p: { xs: 3, sm: 4 }, borderRadius: 4 }}>
+        <Box component='main' sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', bgcolor: 'background.default', px: 2, py: 4, boxSizing: 'border-box' }}>
+            <Paper variant='outlined' sx={{ width: '100%', maxWidth: 440, p: { xs: 3, sm: 4 }, borderRadius: 4, boxSizing: 'border-box', boxShadow: '0 20px 48px -28px rgba(14, 74, 132, 0.45)' }}>
                 <Stack spacing={3} sx={{
                     alignItems: 'stretch'
                 }}>
@@ -70,15 +70,13 @@ export default function AccountSetup() {
                             alignItems: 'center',
                             textAlign: 'center'
                         }}>
-                        <Avatar sx={{ width: 56, height: 56, bgcolor: 'primary.main' }}>
+                        <Avatar sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: state === 'complete' ? 'success.main' : 'primary.main', color: state === 'complete' ? 'success.contrastText' : 'primary.contrastText' }}>
                             {state === 'complete' ? <CheckCircleOutlineIcon /> : <LockResetOutlinedIcon />}
                         </Avatar>
-                        <Typography variant='h4' component='h1' sx={{
-                            fontWeight: 750
-                        }}>
+                        <Typography variant='h5' component='h1'>
                             {state === 'complete' ? '계정 설정 완료' : '관리자 계정 시작하기'}
                         </Typography>
-                        <Typography sx={{
+                        <Typography variant='body2' sx={{
                             color: 'text.secondary'
                         }}>
                             {state === 'complete'
@@ -134,7 +132,7 @@ export default function AccountSetup() {
                                 helperText={passwordConfirm.length > 0 && password !== passwordConfirm ? '비밀번호가 일치하지 않습니다.' : ' '}
                                 autoComplete='new-password'
                             />
-                            <Button type='submit' variant='contained' size='large' disabled={!validPassword || password !== passwordConfirm || submitting}>
+                            <Button type='submit' variant='contained' size='large' sx={{ minHeight: 48 }} disabled={!validPassword || password !== passwordConfirm || submitting}>
                                 {submitting ? '계정 활성화 중' : '비밀번호 만들고 활성화'}
                             </Button>
                         </Stack>
@@ -150,7 +148,7 @@ export default function AccountSetup() {
                     )}
 
                     {state === 'complete' && (
-                        <Button variant='contained' size='large' href='/login'>로그인하러 가기</Button>
+                        <Button variant='contained' size='large' href='/login' sx={{ minHeight: 48 }}>로그인하러 가기</Button>
                     )}
                 </Stack>
             </Paper>

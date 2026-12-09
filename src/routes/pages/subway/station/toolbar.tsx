@@ -2,7 +2,7 @@ import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import { Alert, Snackbar } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { ChangeEvent, useRef, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -16,6 +16,7 @@ import {
     useSubwayStationGridModelStore,
     useSubwayStationStore
 } from '../../../../stores/subway.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     // Get the store
@@ -96,7 +97,7 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+        <GridToolbarLayout>
             <input
                 type="file"
                 accept=".csv"
@@ -104,15 +105,15 @@ export const GridToolbar = () => {
                 style={{ display: 'none' }}
                 onChange={onFileChange}
             />
-            <ToolbarButton onClick={fetchSubwayStation}>
+            <GridToolbarAction label="새로고침" onClick={fetchSubwayStation}>
                 <RefreshIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={uploadButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="파일에서 가져오기" onClick={uploadButtonClicked}>
                 <UploadFileIcon />
-            </ToolbarButton>
+            </GridToolbarAction>
             <CsvRouteMappingDialog
                 open={mappingDialogOpen}
                 onClose={() => setMappingDialogOpen(false)}
@@ -126,6 +127,6 @@ export const GridToolbar = () => {
                     {snackbarMessage}
                 </Alert>
             </Snackbar>
-        </Toolbar>
+        </GridToolbarLayout>
     )
 }

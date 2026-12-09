@@ -15,6 +15,8 @@ import {
     TextField,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useState } from 'react'
 
 import { createBusStop } from '../../../../service/network/bus.ts'
@@ -29,6 +31,8 @@ interface GbisStopDialogProps {
 }
 
 export const GbisStopDialog = ({ open, onClose, onSuccess, existingStopIDs }: GbisStopDialogProps) => {
+    const theme = useTheme()
+    const fullScreen = useMediaQuery(theme.breakpoints.down('sm'))
     const [keyword, setKeyword] = useState('')
     const [searchResults, setSearchResults] = useState<GbisStop[]>([])
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -100,7 +104,7 @@ export const GbisStopDialog = ({ open, onClose, onSuccess, existingStopIDs }: Gb
     }
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
+        <Dialog fullScreen={fullScreen} open={open} onClose={handleClose} maxWidth='sm' fullWidth>
             <DialogTitle>GBIS 정류장 검색</DialogTitle>
             <DialogContent>
                 <Box sx={{ display: 'flex', gap: 1, mb: 2, mt: 1 }}>
@@ -124,7 +128,7 @@ export const GbisStopDialog = ({ open, onClose, onSuccess, existingStopIDs }: Gb
                 {error && <Alert severity='error' sx={{ mb: 2 }}>{error}</Alert>}
                 {searching && <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}><CircularProgress /></Box>}
                 {!searching && searchResults.length > 0 && (
-                    <List dense sx={{ maxHeight: 320, overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                    <List dense sx={{ maxHeight: 320, overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
                         {searchResults.map((stop) => {
                             const alreadyExists = existingStopIDs.includes(parseInt(stop.stationId))
                             const isChecked = selectedIds.has(stop.stationId)

@@ -244,7 +244,7 @@ export function GeofenceMap({
     return (
         <Box sx={{
             position: 'relative',
-            height: { xs: 420, md: 620 },
+            height: { xs: 360, sm: 460, md: 620 },
             minHeight: 360,
             overflow: 'hidden',
             borderRadius: 3,
@@ -262,7 +262,7 @@ export function GeofenceMap({
                 border: '3px solid white',
                 boxShadow: '0 2px 8px rgb(0 0 0 / 35%)',
                 fontSize: 12,
-                fontWeight: 800,
+                fontWeight: 700,
             },
             '& .geofence-stop-marker': {
                 display: 'block',
@@ -291,7 +291,7 @@ export function GeofenceMap({
                 boxShadow: 3,
                 fontFamily: 'inherit',
                 fontSize: 13,
-                fontWeight: 750,
+                fontWeight: 700,
                 whiteSpace: 'nowrap',
             },
         }}>
@@ -347,11 +347,14 @@ export function GeofenceMap({
             <Stack
                 direction='row'
                 spacing={1}
+                useFlexGap
                 sx={{
                     position: 'absolute',
                     zIndex: 2,
                     top: 12,
                     left: 12,
+                    right: 12,
+                    flexWrap: 'wrap',
                     pointerEvents: 'none',
                 }}>
                 <Chip

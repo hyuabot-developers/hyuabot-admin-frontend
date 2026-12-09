@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import { Alert, Autocomplete, Snackbar, TextField } from '@mui/material'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -18,6 +18,7 @@ import {
     useShuttleTimetableGridModelStore,
 } from '../../../../stores/shuttle.ts'
 import { reportError } from '../../../../utility/reportError.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = useShuttleTimetableStore()
@@ -99,7 +100,7 @@ export const GridToolbar = () => {
         if (selectedRoute) fetchShuttleTimetable(selectedRoute).catch(reportError)
     }
     return (
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+        <GridToolbarLayout>
             <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={onFileChange} />
             <Autocomplete
                 size="small"
@@ -109,12 +110,12 @@ export const GridToolbar = () => {
                 renderInput={(params) => <TextField {...params} label="셔틀버스 노선" />}
                 onChange={(_, value) => onChangeSelectedRoute(value)}
             />
-            <ToolbarButton onClick={addRowButtonClicked}>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => fileInputRef.current?.click()}>
+            </GridToolbarAction>
+            <GridToolbarAction label="파일에서 가져오기" onClick={() => fileInputRef.current?.click()}>
                 <UploadFileIcon />
-            </ToolbarButton>
+            </GridToolbarAction>
             <ShuttleTimetableImportDialog
                 open={importOpen}
                 file={selectedFile}
@@ -124,6 +125,6 @@ export const GridToolbar = () => {
             <Snackbar open={Boolean(message)} autoHideDuration={3000} onClose={() => setMessage('')}>
                 <Alert severity="success" onClose={() => setMessage('')}>{message}</Alert>
             </Snackbar>
-        </Toolbar>
+        </GridToolbarLayout>
     )
 }

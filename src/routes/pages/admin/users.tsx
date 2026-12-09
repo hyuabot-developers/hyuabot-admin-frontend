@@ -274,7 +274,7 @@ export default function AdminUsers() {
                     사용자 초대
                 </Button>
             )}>
-            <Alert severity='info' sx={{ mb: 3 }}>
+            <Alert severity='info' variant='outlined' sx={{ mb: 3 }}>
                 새 사용자는 초대 링크에서 비밀번호를 만든 뒤 활성화됩니다. 최고 관리자는 모든 영역을 관리할 수 있습니다.
             </Alert>
             {error && <Alert severity='error' sx={{ mb: 3 }} onClose={() => setError(null)}>{error}</Alert>}
@@ -284,7 +284,7 @@ export default function AdminUsers() {
                 label='사용자 검색'
                 placeholder='이름, 아이디 또는 이메일'
                 fullWidth
-                sx={{ mb: 3, maxWidth: 520 }}
+                sx={{ mb: 3, maxWidth: { sm: 520 } }}
                 slotProps={{ input: { startAdornment: <InputAdornment position='start'><SearchIcon /></InputAdornment> } }}
             />
             {loading ? (
@@ -330,7 +330,7 @@ export default function AdminUsers() {
                         <PermissionFields permissions={newUser.permissions} onToggle={toggleNewUserPermission} />
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ p: 2 }}>
+                <DialogActions>
                     <Button onClick={() => setCreateOpen(false)} disabled={creating}>취소</Button>
                     <Button variant='contained' onClick={handleCreate} disabled={creating || !canCreate}>
                         {creating ? '초대 생성 중' : '초대 생성'}
@@ -352,7 +352,7 @@ export default function AdminUsers() {
                         />
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ p: 2 }}>
+                <DialogActions>
                     <Button onClick={() => setInvitation(null)}>닫기</Button>
                     <Button variant='contained' startIcon={<ContentCopyOutlinedIcon />} onClick={copyInvitation}>링크 복사</Button>
                 </DialogActions>
@@ -369,7 +369,7 @@ export default function AdminUsers() {
                         <Alert severity='error'>이 계정은 다시 활성화할 수 없으며 같은 아이디를 재사용할 수 없습니다.</Alert>
                         <Box>
                             <Typography sx={{
-                                fontWeight: 750
+                                fontWeight: 700
                             }}>{deleteTarget?.nickname}</Typography>
                             <Typography sx={{
                                 color: 'text.secondary'
@@ -382,7 +382,7 @@ export default function AdminUsers() {
                         </Typography>
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ p: 2 }}>
+                <DialogActions>
                     <Button autoFocus onClick={() => setDeleteTarget(null)} disabled={deleting}>취소</Button>
                     <Button
                         color='error'
@@ -467,12 +467,19 @@ function AdminUserCard({
     }
 
     return (
-        <Card variant='outlined' sx={{ borderRadius: 3, bgcolor: deleted ? 'action.hover' : 'background.paper' }}>
+        <Card variant='outlined' sx={{ borderRadius: 3, minWidth: 0, bgcolor: deleted ? 'action.hover' : 'background.paper' }}>
             <CardHeader
-                avatar={<Avatar sx={{ bgcolor: deleted ? 'action.disabledBackground' : 'primary.main' }}>{user.nickname.slice(0, 1)}</Avatar>}
-                title={user.nickname}
+                avatar={<Avatar sx={{ bgcolor: deleted ? 'action.disabledBackground' : 'primary.main', color: deleted ? 'text.secondary' : 'primary.contrastText' }}>{user.nickname.slice(0, 1)}</Avatar>}
+                title={(
+                    <Stack direction='row' spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+                        <Typography variant='subtitle1' component='span' noWrap sx={{ minWidth: 0 }}>{user.nickname}</Typography>
+                        {currentUser && <Chip label='나' size='small' variant='outlined' color='primary' />}
+                    </Stack>
+                )}
                 subheader={deleted ? `${user.username} · 작성 기록 보존` : `${user.username} · ${user.email}`}
                 action={<Chip label={status.label} color={status.color} size='small' sx={{ mt: 1 }} />}
+                sx={{ '& .MuiCardHeader-content': { minWidth: 0 } }}
+                slotProps={{ subheader: { noWrap: true, title: deleted ? undefined : user.email } }}
             />
             <CardContent sx={{ pt: 0 }}>
                 {accountControl}
@@ -560,7 +567,7 @@ function PermissionFields({
                 label='최고 관리자'
             />
             <FormLabel component='legend' sx={{ mt: 2, mb: 1, color: 'text.primary', fontWeight: 700 }}>관리 영역</FormLabel>
-            <FormGroup sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 0.5 }}>
+            <FormGroup sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(auto-fill, minmax(140px, 1fr))' }, gap: 0.5 }}>
                 {MANAGEMENT_PERMISSIONS.map(({ value, label }) => (
                     <FormControlLabel
                         key={value}

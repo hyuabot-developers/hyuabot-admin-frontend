@@ -1,11 +1,12 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { GridRowModes, Toolbar, ToolbarButton } from '@mui/x-data-grid'
+import { GridRowModes } from '@mui/x-data-grid'
 import dayjs from 'dayjs'
 import { v4 as uuidv4 } from 'uuid'
 
 import { getPublicHoliday, PublicHolidayResponse } from '../../../../service/network/publicHoliday.ts'
 import { usePublicHolidayGridModelStore, usePublicHolidayStore } from '../../../../stores/publicHoliday.ts'
+import { GridToolbarAction, GridToolbarLayout } from '../../../components/GridToolbarLayout.tsx'
 
 export const GridToolbar = () => {
     const rowStore = usePublicHolidayStore()
@@ -42,13 +43,13 @@ export const GridToolbar = () => {
     }
 
     return (
-        <Toolbar>
-            <ToolbarButton onClick={fetchPublicHoliday}>
+        <GridToolbarLayout>
+            <GridToolbarAction label="새로고침" onClick={fetchPublicHoliday}>
                 <RefreshIcon />
-            </ToolbarButton>
-            <ToolbarButton onClick={addRowButtonClicked}>
+            </GridToolbarAction>
+            <GridToolbarAction label="행 추가" color="primary" onClick={addRowButtonClicked}>
                 <AddIcon />
-            </ToolbarButton>
-        </Toolbar>
+            </GridToolbarAction>
+        </GridToolbarLayout>
     )
 }

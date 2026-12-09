@@ -1,4 +1,6 @@
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
+import MarkChatUnreadOutlinedIcon from '@mui/icons-material/MarkChatUnreadOutlined'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import SendRoundedIcon from '@mui/icons-material/SendRounded'
 import {
@@ -16,8 +18,11 @@ import {
     Stack,
     Switch,
     TextField,
+    Tooltip,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import {
@@ -72,6 +77,10 @@ export default function InquiryPage() {
     const mountedRef = useRef(true)
     const selectedIdRef = useRef<string | null>(null)
     const assignedOnlyRef = useRef(assignedOnly)
+    const messageScrollRef = useRef<HTMLDivElement>(null)
+    const theme = useTheme()
+    // 좁은 화면에서는 목록과 대화를 한 번에 하나만 보여준다.
+    const isCompact = useMediaQuery(theme.breakpoints.down('md'))
 
     const loadThreads = async (assigned: boolean) => {
         try {
@@ -94,11 +103,12 @@ export default function InquiryPage() {
     const loadMessages = async (id: string) => {
         try {
             const response = await getInquiryMessages(id)
-            if (mountedRef.current) {
+            // 응답이 오기 전에 다른 문의를 선택했다면 이전 문의의 대화로 덮어쓰지 않는다.
+            if (mountedRef.current && selectedIdRef.current === id) {
                 setMessages(response.data.result)
             }
         } catch {
-            if (mountedRef.current) {
+            if (mountedRef.current && selectedIdRef.current === id) {
                 setError('대화 내용을 불러오지 못했습니다.')
             }
         }
@@ -145,6 +155,10 @@ export default function InquiryPage() {
     }, [])
 
     const handleSelect = async (id: string) => {
+        if (selectedIdRef.current !== id) {
+            // 새 문의를 불러오는 동안 이전 문의의 대화가 보이지 않도록 비운다.
+            setMessages([])
+        }
         setSelectedId(id)
         selectedIdRef.current = id
         setMessagesLoading(true)
@@ -154,7 +168,8 @@ export default function InquiryPage() {
             // 읽음 처리 실패는 조용히 무시하고 대화만 표시한다.
         }
         await loadMessages(id)
-        if (mountedRef.current) {
+        // 그 사이 다른 문의를 선택했다면 그 문의의 로딩 표시를 끄지 않는다.
+        if (mountedRef.current && selectedIdRef.current === id) {
             setMessagesLoading(false)
         }
         void loadThreads(assignedOnly)
@@ -212,6 +227,21 @@ export default function InquiryPage() {
     }
 
     const selectedThread = threads.find((thread) => thread.id === selectedId) ?? null
+    const lastMessageId = messages[messages.length - 1]?.id ?? null
+
+    // 새 메시지가 도착하거나 다른 문의를 열면 대화의 마지막으로 이동한다.
+    useEffect(() => {
+        const element = messageScrollRef.current
+        if (element) {
+            element.scrollTop = element.scrollHeight
+        }
+    }, [selectedId, lastMessageId])
+
+    const handleBack = () => {
+        setSelectedId(null)
+        selectedIdRef.current = null
+        setMessages([])
+    }
 
     const renderThreadList = () => {
         if (loading && threads.length === 0) {
@@ -225,11 +255,14 @@ export default function InquiryPage() {
         }
         if (threads.length === 0) {
             return (
-                <Box sx={{ p: 3, textAlign: 'center' }}>
+                <Stack spacing={1.5} sx={{ p: 4, alignItems: 'center', textAlign: 'center' }}>
+                    <Box sx={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: '50%', bgcolor: 'action.hover', color: 'text.secondary' }}>
+                        <MarkChatUnreadOutlinedIcon />
+                    </Box>
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         응대할 문의가 없습니다.
                     </Typography>
-                </Box>
+                </Stack>
             )
         }
         return (
@@ -241,16 +274,23 @@ export default function InquiryPage() {
                         onClick={() => void handleSelect(thread.id)}
                         sx={{
                             display: 'block',
-                            borderBottom: '1px solid',
+                            borderRadius: 0,
+                            borderBottom: 1,
                             borderColor: 'divider',
                             py: 1.5,
+                            px: 2,
+                            position: 'relative',
+                            '&.Mui-selected': {
+                                bgcolor: 'action.selected',
+                                boxShadow: (currentTheme) => `inset 3px 0 0 ${(currentTheme.vars ?? currentTheme).palette.primary.main}`,
+                            },
                         }}
                     >
                         <Stack spacing={0.75}>
                             <Typography
                                 variant="subtitle2"
                                 sx={{
-                                    fontWeight: 600,
+                                    fontWeight: 700,
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
                                     whiteSpace: 'nowrap',
@@ -297,55 +337,69 @@ export default function InquiryPage() {
                         p: 4,
                     }}
                 >
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        왼쪽 목록에서 문의를 선택하세요.
-                    </Typography>
+                    <Stack spacing={1.5} sx={{ alignItems: 'center', textAlign: 'center' }}>
+                        <Box sx={{ display: 'grid', placeItems: 'center', width: 56, height: 56, borderRadius: '50%', bgcolor: 'action.hover', color: 'text.secondary' }}>
+                            <ForumOutlinedIcon />
+                        </Box>
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                            왼쪽 목록에서 문의를 선택하세요.
+                        </Typography>
+                    </Stack>
                 </Box>
             )
         }
         return (
             <>
-                <Box sx={{ p: 2 }}>
+                <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
                     <Stack
                         direction={{ xs: 'column', sm: 'row' }}
                         sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 1.5 }}
                     >
-                        <Box sx={{ minWidth: 0 }}>
-                            <Typography variant="h6" component="h2" sx={{ overflowWrap: 'anywhere' }}>
-                                {selectedThread.subject ?? '제목 없음'}
-                            </Typography>
-                            <Stack
-                                direction="row"
-                                sx={{ flexWrap: 'wrap', gap: 0.75, mt: 1, alignItems: 'center' }}
-                            >
-                                <Chip
-                                    size="small"
-                                    color={statusChipColor(selectedThread.status)}
-                                    label={statusLabel(selectedThread.status)}
-                                />
-                                <Chip size="small" variant="outlined" label={selectedThread.platform} />
-                                {selectedThread.entryScreenName && (
+                        <Stack direction="row" spacing={1} sx={{ minWidth: 0, alignItems: 'flex-start' }}>
+                            {isCompact && (
+                                <Tooltip title="문의 목록">
+                                    <IconButton edge="start" aria-label="문의 목록으로 돌아가기" onClick={handleBack}>
+                                        <ArrowBackRoundedIcon />
+                                    </IconButton>
+                                </Tooltip>
+                            )}
+                            <Box sx={{ minWidth: 0, pt: isCompact ? 0.75 : 0 }}>
+                                <Typography variant="h6" component="h2" sx={{ overflowWrap: 'anywhere' }}>
+                                    {selectedThread.subject ?? '제목 없음'}
+                                </Typography>
+                                <Stack
+                                    direction="row"
+                                    sx={{ flexWrap: 'wrap', gap: 0.75, mt: 1, alignItems: 'center' }}
+                                >
                                     <Chip
                                         size="small"
-                                        variant="outlined"
-                                        label={selectedThread.entryScreenName}
+                                        color={statusChipColor(selectedThread.status)}
+                                        label={statusLabel(selectedThread.status)}
                                     />
-                                )}
-                                {selectedThread.entryScreen && (
-                                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                                        {selectedThread.entryScreen}
-                                    </Typography>
-                                )}
-                                {selectedThread.contactEmail && (
-                                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                                        {selectedThread.contactEmail}
-                                    </Typography>
-                                )}
-                            </Stack>
-                        </Box>
+                                    <Chip size="small" variant="outlined" label={selectedThread.platform} />
+                                    {selectedThread.entryScreenName && (
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            label={selectedThread.entryScreenName}
+                                        />
+                                    )}
+                                    {selectedThread.entryScreen && (
+                                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                            {selectedThread.entryScreen}
+                                        </Typography>
+                                    )}
+                                    {selectedThread.contactEmail && (
+                                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                            {selectedThread.contactEmail}
+                                        </Typography>
+                                    )}
+                                </Stack>
+                            </Box>
+                        </Stack>
                         <Stack
                             direction="row"
-                            sx={{ gap: 1, flexShrink: 0, alignItems: 'center', minHeight: 32, flexWrap: 'wrap' }}
+                            sx={{ gap: 1, flexShrink: 0, alignItems: 'center', minHeight: 32, flexWrap: 'wrap', '& > *': { flex: { xs: 1, sm: 'none' } } }}
                         >
                             <Button
                                 size="small"
@@ -366,7 +420,17 @@ export default function InquiryPage() {
                     </Stack>
                 </Box>
                 <Divider />
-                <Box sx={{ flex: 1, overflowY: 'auto', p: 2, minHeight: 240 }}>
+                <Box
+                    ref={messageScrollRef}
+                    aria-live="polite"
+                    sx={{
+                        flex: 1,
+                        overflowY: 'auto',
+                        p: { xs: 1.5, sm: 2 },
+                        minHeight: 240,
+                        bgcolor: 'background.default',
+                    }}
+                >
                     {messagesLoading && messages.length === 0 ? (
                         <Stack spacing={1}>
                             {Array.from({ length: 4 }).map((_, index) => (
@@ -388,7 +452,7 @@ export default function InquiryPage() {
                     )}
                 </Box>
                 <Divider />
-                <Stack direction="row" spacing={1} sx={{ p: 2, alignItems: 'center' }}>
+                <Stack direction="row" spacing={1} sx={{ p: { xs: 1.5, sm: 2 }, alignItems: 'flex-end' }}>
                     <TextField
                         fullWidth
                         multiline
@@ -404,6 +468,14 @@ export default function InquiryPage() {
                         onClick={() => void handleReply()}
                         disabled={sending || replyBody.trim().length === 0}
                         aria-label="답변 전송"
+                        sx={{
+                            bgcolor: 'primary.main',
+                            color: 'primary.contrastText',
+                            width: 40,
+                            height: 40,
+                            '&:hover': { bgcolor: 'primary.dark' },
+                            '&.Mui-disabled': { bgcolor: 'action.disabledBackground' },
+                        }}
                     >
                         <SendRoundedIcon />
                     </IconButton>
@@ -418,7 +490,7 @@ export default function InquiryPage() {
             description="사용자 문의에 응대합니다."
             icon={<ForumOutlinedIcon />}
             actions={
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: { xs: 'space-between', sm: 'flex-end' } }}>
                     <FormControlLabel
                         control={
                             <Switch
@@ -439,7 +511,7 @@ export default function InquiryPage() {
                 </Stack>
             }
         >
-            <Stack spacing={2} sx={{ pb: 4 }}>
+            <Stack spacing={2}>
                 {error && <Alert severity="error">{error}</Alert>}
 
                 <Box
@@ -448,31 +520,58 @@ export default function InquiryPage() {
                         flexDirection: { xs: 'column', md: 'row' },
                         gap: 2,
                         alignItems: 'stretch',
+                        height: { md: 'calc(100dvh - 260px)' },
+                        minHeight: { md: 560 },
                     }}
                 >
-                    <Paper
-                        variant="outlined"
-                        sx={{
-                            width: { xs: '100%', md: 340 },
-                            flexShrink: 0,
-                            maxHeight: { md: 640 },
-                            overflowY: 'auto',
-                        }}
-                    >
-                        {renderThreadList()}
-                    </Paper>
+                    {(!isCompact || !selectedThread) && (
+                        <Paper
+                            variant="outlined"
+                            sx={{
+                                width: { xs: '100%', md: 340 },
+                                flexShrink: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                overflow: 'hidden',
+                            }}
+                        >
+                            <Stack
+                                direction="row"
+                                sx={{
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    px: 2,
+                                    py: 1.5,
+                                    borderBottom: 1,
+                                    borderColor: 'divider',
+                                    flexShrink: 0,
+                                }}
+                            >
+                                <Typography variant="subtitle2" component="h2">문의 목록</Typography>
+                                <Chip size="small" label={`${threads.length}건`} />
+                            </Stack>
+                            <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+                                {renderThreadList()}
+                            </Box>
+                        </Paper>
+                    )}
 
-                    <Paper
-                        variant="outlined"
-                        sx={{
-                            flex: 1,
-                            minWidth: 0,
-                            display: 'flex',
-                            flexDirection: 'column',
-                        }}
-                    >
-                        {renderConversation()}
-                    </Paper>
+                    {(!isCompact || selectedThread) && (
+                        <Paper
+                            variant="outlined"
+                            sx={{
+                                flex: { xs: 'none', md: 1 },
+                                minWidth: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                overflow: 'hidden',
+                                height: { xs: 'calc(100dvh - 290px)', md: 'auto' },
+                                minHeight: { xs: 400, md: 0 },
+                            }}
+                        >
+                            {renderConversation()}
+                        </Paper>
+                    )}
                 </Box>
             </Stack>
         </PageLayout>

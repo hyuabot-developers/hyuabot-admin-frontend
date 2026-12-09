@@ -14,7 +14,7 @@ export function AppSnackbar({ message, severity = 'success', onClose }: AppSnack
             open={message !== ''}
             autoHideDuration={3000}
             onClose={onClose}>
-            <Alert onClose={onClose} severity={severity} variant='filled' sx={{ width: '100%' }}>
+            <Alert onClose={onClose} severity={severity} variant='filled' sx={{ width: '100%', boxShadow: 6 }}>
                 {message}
             </Alert>
         </Snackbar>

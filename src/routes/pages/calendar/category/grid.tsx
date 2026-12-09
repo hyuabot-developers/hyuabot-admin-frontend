@@ -17,7 +17,7 @@ import {
     useCalendarCategoryGridModelStore,
     useCalendarCategoryStore
 } from '../../../../stores/calendar.ts'
-import { createCrudGridActionsColumn } from '../../../components/CrudGridActions.tsx'
+import { useCrudGridColumns } from '../../../components/CrudGridActions.tsx'
 import { DataGridPage } from '../../../components/DataGridPage.tsx'
 import { GridFeedback } from '../../../components/GridFeedback.tsx'
 
@@ -97,16 +97,14 @@ export const CalendarCategoryGrid = (props: GridProps) => {
         rowStore.setRows(rowStore.rows.map((row) => row.id === newRow.id ? updatedRow : row))
         return updatedRow
     }
-    const columns = [
-        ...props.columns,
-        createCrudGridActionsColumn({
-            rowModesModel: rowModesModelStore.rowModesModel,
-            onEdit: editRowButtonClicked,
-            onSave: saveRowButtonClicked,
-            onCancel: cancelRowButtonClicked,
-            onDelete: deleteRowButtonClicked,
-        }),
-    ]
+    const columns = useCrudGridColumns(props.columns, {
+        rowModesModel: rowModesModelStore.rowModesModel,
+        onEdit: editRowButtonClicked,
+        onSave: saveRowButtonClicked,
+        onCancel: cancelRowButtonClicked,
+        onDelete: deleteRowButtonClicked,
+        onDeleteError: () => setErrorSnackbarContent('데이터 삭제에 실패했습니다.'),
+    })
     // Render
     return (
         <DataGridPage>
@@ -125,6 +123,7 @@ export const CalendarCategoryGrid = (props: GridProps) => {
                     onRowModesModelChange={rowModesModelChanged}
                     onRowEditStop={rowEditStopped}
                     processRowUpdate={updateRowProcess}
+                    onProcessRowUpdateError={() => setErrorSnackbarContent('데이터 저장에 실패했습니다.')}
                     showToolbar={true}
                     slots={{ toolbar: GridToolbar }}
                     isCellEditable={(params) => params.colDef.field !== 'actions' && (params.row.isNew || params.colDef.field !== 'seq')}

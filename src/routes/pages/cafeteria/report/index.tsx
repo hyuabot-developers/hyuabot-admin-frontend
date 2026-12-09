@@ -5,6 +5,7 @@ import {
     Box,
     Button,
     Chip,
+    Divider,
     FormControlLabel,
     Paper,
     Skeleton,
@@ -19,6 +20,8 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
@@ -91,7 +94,7 @@ function KindCell({
             <Tooltip title={moderated ?? ''} disableHoverListener={!moderated}>
                 <Box><StateChip state={state} threshold={threshold} /></Box>
             </Tooltip>
-            <Stack direction="row" spacing={0.5}>
+            <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
                 <Button
                     size="small"
                     variant="outlined"
@@ -129,6 +132,8 @@ export default function CafeteriaReportPage() {
     const [onlyReported, setOnlyReported] = useState(false)
     const [busyKey, setBusyKey] = useState<string | null>(null)
     const mountedRef = useRef(true)
+    const theme = useTheme()
+    const isCompact = useMediaQuery(theme.breakpoints.down('md'))
 
     const load = async () => {
         try {
@@ -200,7 +205,7 @@ export default function CafeteriaReportPage() {
             }
         >
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 2, alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                     {data && <Chip label={data.date} />}
                     {data && <Chip color={pendingCount > 0 ? 'warning' : 'default'} label={`검토 전 ${pendingCount}건`} />}
                     {data && (
@@ -220,7 +225,7 @@ export default function CafeteriaReportPage() {
             {loading && !data && <Skeleton variant="rounded" height={240} />}
 
             {data && groups.length === 0 && (
-                <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
+                <Paper variant="outlined" sx={{ p: { xs: 3, sm: 4 }, textAlign: 'center', borderRadius: 3 }}>
                     <Typography sx={{ color: 'text.secondary' }}>
                         {onlyReported ? '오늘 들어온 제보가 없습니다.' : '오늘 등록된 메뉴가 없습니다.'}
                     </Typography>
@@ -229,42 +234,83 @@ export default function CafeteriaReportPage() {
 
             <Stack spacing={2}>
                 {groups.map(([cafeteriaId, group]) => (
-                    <Paper key={cafeteriaId} variant="outlined">
-                        <Typography variant="h6" component="h2" sx={{ px: 2, pt: 2 }}>{group.name}</Typography>
-                        <TableContainer>
-                            <Table size="small">
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell sx={{ width: 80 }}>끼니</TableCell>
-                                        <TableCell>메뉴</TableCell>
-                                        <TableCell sx={{ width: 240 }}>{KIND_LABELS.sold_out}</TableCell>
-                                        <TableCell sx={{ width: 240 }}>{KIND_LABELS.changed}</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {group.menus.map((menu) => {
-                                        const key = menuKey(menu)
-                                        return (
-                                            <TableRow key={key} hover>
-                                                <TableCell>{menu.type}</TableCell>
-                                                <TableCell sx={{ wordBreak: 'keep-all' }}>{menu.food}</TableCell>
-                                                {(['sold_out', 'changed'] as const).map((kind) => (
-                                                    <TableCell key={kind}>
-                                                        <KindCell
-                                                            menu={menu}
-                                                            kind={kind}
-                                                            threshold={threshold}
-                                                            busy={busyKey === key}
-                                                            onChange={changeStatus}
-                                                        />
-                                                    </TableCell>
-                                                ))}
-                                            </TableRow>
-                                        )
-                                    })}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                    <Paper key={cafeteriaId} variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{ alignItems: 'center', px: 2, py: 1.5, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}>
+                            <Typography variant="h6" component="h2" sx={{ flex: 1, minWidth: 0 }}>{group.name}</Typography>
+                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>메뉴 {group.menus.length}개</Typography>
+                        </Stack>
+                        {isCompact ? (
+                            <Box>
+                                {group.menus.map((menu, index) => {
+                                    const key = menuKey(menu)
+                                    return (
+                                        <Box key={key}>
+                                            {index > 0 && <Divider />}
+                                            <Box sx={{ p: 2 }}>
+                                                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1.5 }}>
+                                                    <Chip size="small" variant="outlined" label={menu.type} />
+                                                    <Typography sx={{ fontWeight: 700, wordBreak: 'keep-all', minWidth: 0 }}>{menu.food}</Typography>
+                                                </Stack>
+                                                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
+                                                    {(['sold_out', 'changed'] as const).map((kind) => (
+                                                        <Box key={kind}>
+                                                            <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', mb: 0.5 }}>
+                                                                {KIND_LABELS[kind]}
+                                                            </Typography>
+                                                            <KindCell
+                                                                menu={menu}
+                                                                kind={kind}
+                                                                threshold={threshold}
+                                                                busy={busyKey === key}
+                                                                onChange={changeStatus}
+                                                            />
+                                                        </Box>
+                                                    ))}
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                    )
+                                })}
+                            </Box>
+                        ) : (
+                            <TableContainer>
+                                <Table size="small">
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell sx={{ width: 80 }}>끼니</TableCell>
+                                            <TableCell>메뉴</TableCell>
+                                            <TableCell sx={{ width: 260 }}>{KIND_LABELS.sold_out}</TableCell>
+                                            <TableCell sx={{ width: 260 }}>{KIND_LABELS.changed}</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {group.menus.map((menu) => {
+                                            const key = menuKey(menu)
+                                            return (
+                                                <TableRow key={key} hover>
+                                                    <TableCell>{menu.type}</TableCell>
+                                                    <TableCell sx={{ wordBreak: 'keep-all' }}>{menu.food}</TableCell>
+                                                    {(['sold_out', 'changed'] as const).map((kind) => (
+                                                        <TableCell key={kind}>
+                                                            <KindCell
+                                                                menu={menu}
+                                                                kind={kind}
+                                                                threshold={threshold}
+                                                                busy={busyKey === key}
+                                                                onChange={changeStatus}
+                                                            />
+                                                        </TableCell>
+                                                    ))}
+                                                </TableRow>
+                                            )
+                                        })}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        )}
                     </Paper>
                 ))}
             </Stack>
