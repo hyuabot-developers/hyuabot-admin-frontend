@@ -260,7 +260,8 @@ export default function Dashboard() {
         () => managementSections.filter((section) => hasPermission(permissions, section.permission)).slice(0, 6),
         [permissions],
     )
-    const bannerTone = errorCount > 0 ? 'error' : attentionCount > 0 ? 'warning' : 'success'
+    const overviewUnavailable = !overview && Boolean(error)
+    const bannerTone = errorCount > 0 ? 'error' : attentionCount > 0 || overviewUnavailable ? 'warning' : 'success'
 
     return (
         <PageLayout
@@ -314,7 +315,7 @@ export default function Dashboard() {
                                 </IconTile>
                                 <Box sx={{ minWidth: 0 }}>
                                     <Typography variant="h5" component="h2" sx={{ fontSize: { xs: '1.125rem', sm: '1.375rem' } }}>
-                                        {attentionCount > 0 ? `${attentionCount}개 항목을 확인해주세요` : '현재 운영 상태가 정상입니다'}
+                                        {overviewUnavailable ? '운영 상태를 확인할 수 없습니다' : attentionCount > 0 ? `${attentionCount}개 항목을 확인해주세요` : '현재 운영 상태가 정상입니다'}
                                     </Typography>
                                     <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
                                         자동 수집 상태와 오늘 적용되는 셔틀 운행 정보를 한눈에 확인할 수 있습니다.

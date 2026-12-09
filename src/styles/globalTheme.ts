@@ -164,11 +164,13 @@ export const globalTheme = createTheme({
             styleOverrides: {
                 paper: ({ theme }) => ({
                     backgroundImage: 'none',
-                    [theme.breakpoints.down('sm')]: {
-                        margin: 12,
-                        width: 'calc(100% - 24px)',
-                        maxWidth: 'calc(100% - 24px)',
-                        maxHeight: 'calc(100% - 24px)',
+                    [`${theme.breakpoints.down('sm')}`]: {
+                        '&:not(.MuiDialog-paperFullScreen)': {
+                            margin: 12,
+                            width: 'calc(100% - 24px)',
+                            maxWidth: 'calc(100% - 24px)',
+                            maxHeight: 'calc(100% - 24px)',
+                        },
                     },
                 }),
             },

@@ -108,7 +108,7 @@ export default function InquiryPage() {
                 setMessages(response.data.result)
             }
         } catch {
-            if (mountedRef.current) {
+            if (mountedRef.current && selectedIdRef.current === id) {
                 setError('대화 내용을 불러오지 못했습니다.')
             }
         }
@@ -168,7 +168,8 @@ export default function InquiryPage() {
             // 읽음 처리 실패는 조용히 무시하고 대화만 표시한다.
         }
         await loadMessages(id)
-        if (mountedRef.current) {
+        // 그 사이 다른 문의를 선택했다면 그 문의의 로딩 표시를 끄지 않는다.
+        if (mountedRef.current && selectedIdRef.current === id) {
             setMessagesLoading(false)
         }
         void loadThreads(assignedOnly)
@@ -559,13 +560,13 @@ export default function InquiryPage() {
                         <Paper
                             variant="outlined"
                             sx={{
-                                flex: 1,
+                                flex: { xs: 'none', md: 1 },
                                 minWidth: 0,
                                 display: 'flex',
                                 flexDirection: 'column',
                                 overflow: 'hidden',
-                                height: { xs: 'calc(100dvh - 140px)', md: 'auto' },
-                                minHeight: { xs: 480, md: 0 },
+                                height: { xs: 'calc(100dvh - 290px)', md: 'auto' },
+                                minHeight: { xs: 400, md: 0 },
                             }}
                         >
                             {renderConversation()}
