@@ -9,6 +9,12 @@ export default function Login() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [snackbarOpened, setSnackbarOpened] = useState(false)
+    const [errorMessage, setErrorMessage] = useState('')
+
+    const showError = (message: string) => {
+        setErrorMessage(message)
+        setSnackbarOpened(true)
+    }
 
     const handleLogin = async () => {
         try {
@@ -19,7 +25,13 @@ export default function Login() {
         } catch (error) {
             const err = error as AxiosError
             if (err.response?.status === 401) {
-                setSnackbarOpened(true)
+                showError('아이디나 비밀번호가 일치하지 않습니다.')
+            } else if (err.response?.status === 429) {
+                const retryAfterSeconds = Number(err.response.headers['retry-after'])
+                const minutes = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+                    ? Math.ceil(retryAfterSeconds / 60)
+                    : 15
+                showError(`로그인 시도가 너무 많습니다. ${minutes}분 후 다시 시도하세요.`)
             }
         }
     }
@@ -47,7 +59,7 @@ export default function Login() {
                 autoHideDuration={3000}
                 onClose={() => setSnackbarOpened(false)}>
                 <Alert severity='error' variant='filled' sx={{ width: '100%' }}>
-                    아이디나 비밀번호가 일치하지 않습니다.
+                    {errorMessage}
                 </Alert>
             </Snackbar>
             <Paper
