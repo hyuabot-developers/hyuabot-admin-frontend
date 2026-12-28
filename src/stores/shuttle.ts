@@ -22,6 +22,16 @@ export type ShuttleHoliday = {
     isNew: boolean,
 }
 
+export type ShuttleTemporaryTimetable = {
+    id: string,
+    seq: number | null,
+    startDate: Date | null,
+    endDate: Date | null,
+    routeName: string,
+    time: string,
+    isNew: boolean,
+}
+
 export type ShuttleRoute = {
     id: string,
     name: string,
@@ -79,6 +89,11 @@ export type ShuttlePeriodStore = {
 export type ShuttleHolidayStore = {
     rows: Array<ShuttleHoliday>,
     setRows: (holidays: Array<ShuttleHoliday>) => void,
+}
+
+export type ShuttleTemporaryTimetableStore = {
+    rows: Array<ShuttleTemporaryTimetable>,
+    setRows: (rows: Array<ShuttleTemporaryTimetable>) => void,
 }
 
 export type ShuttleRouteStore = {
@@ -163,6 +178,27 @@ export const useShuttleHolidayGridModelStore = create(
             setRowModesModel: (rowModesModel: GridRowModesModel) => set({ rowModesModel }),
         }),
         { name: 'ShuttleHolidayGridModelStore' }
+    )
+)
+
+// Temporary Timetable Store
+export const useShuttleTemporaryTimetableStore = create(
+    devtools<ShuttleTemporaryTimetableStore>(
+        (set) => ({
+            rows: [],
+            setRows: (rows: Array<ShuttleTemporaryTimetable>) => set({ rows }),
+        }),
+        { name: 'ShuttleTemporaryTimetableStore' }
+    )
+)
+
+export const useShuttleTemporaryTimetableGridModelStore = create(
+    devtools<GridModelStore>(
+        (set) => ({
+            rowModesModel: {},
+            setRowModesModel: (rowModesModel: GridRowModesModel) => set({ rowModesModel }),
+        }),
+        { name: 'ShuttleTemporaryTimetableGridModelStore' }
     )
 )
 

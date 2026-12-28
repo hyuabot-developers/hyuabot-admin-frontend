@@ -126,6 +126,16 @@ export type UpdateShuttleTimetableRequest = {
     departureTime: string,
 }
 
+export type ShuttleTemporaryTimetableResponse = {
+    seq: number,
+    startDate: string,
+    endDate: string,
+    routeName: string,
+    departureTime: string,
+}
+
+export type ShuttleTemporaryTimetableRequest = Omit<ShuttleTemporaryTimetableResponse, 'seq'>
+
 export type ShuttleTimetableViewResponse = {
     seq: number,
     period: string,
@@ -251,6 +261,22 @@ export const updateShuttleTimetable = async (routeName: string, seq: number, dat
 
 export const deleteShuttleTimetable = async (routeName: string, seq: number) => {
     return await client.delete(`/api/v1/shuttle/route/${routeName}/timetable/${seq}`)
+}
+
+export const getShuttleTemporaryTimetable = async () => {
+    return await client.get('/api/v1/shuttle/temporary-timetable')
+}
+
+export const createShuttleTemporaryTimetable = async (data: ShuttleTemporaryTimetableRequest) => {
+    return await client.post('/api/v1/shuttle/temporary-timetable', data)
+}
+
+export const updateShuttleTemporaryTimetable = async (seq: number, data: ShuttleTemporaryTimetableRequest) => {
+    return await client.put(`/api/v1/shuttle/temporary-timetable/${seq}`, data)
+}
+
+export const deleteShuttleTemporaryTimetable = async (seq: number) => {
+    return await client.delete(`/api/v1/shuttle/temporary-timetable/${seq}`)
 }
 
 export type ShuttlePresenceStopCount = {
