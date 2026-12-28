@@ -138,7 +138,8 @@ export const ShuttleTemporaryTimetableGrid = (props: GridProps) => {
                 onSuccessClose={() => setSuccessSnackbarContent('')}
             />
             <Alert severity="info" sx={{ borderRadius: 0 }}>
-                앱에는 &quot;임시&quot; 표시 없이 일반 편으로 보이며, 전체 시간표 화면과 운휴일에는 나오지 않습니다.
+                앱에는 &quot;임시&quot; 표시 없이 일반 편으로 보이며, 운휴일에는 나오지 않습니다.
+                {' '}앱의 전체 시간표 화면에는 운행 당일(04:00부터)에만 나옵니다.
                 {' '}00:00~03:59 출발은 앱에서 전날 운행으로 취급되므로 전날 날짜로 등록해 주세요.
             </Alert>
             <DataGrid
