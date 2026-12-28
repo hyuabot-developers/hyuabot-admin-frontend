@@ -35,6 +35,7 @@ The UI is organized around eight service domains, each with dedicated management
 - **Stops** — Manage physical shuttle stop locations
 - **Route Stops** — Assign stops to routes with sequence and timing offsets
 - **Timetables** — Define departure times per route per period with weekday/weekend differentiation
+- **Temporary Timetable** — Add trips on an existing route for a date range by shuttlecock departure time
 - **Timetable View** — Multi-leg timetable visualization for a selected route
 
 ### City Bus Management (`/bus`)
@@ -219,6 +220,7 @@ Base URL is read from `import.meta.env.VITE_APP_API_URL` at build time.
 | Auth               | `POST/PUT/DELETE /api/v1/user/token`, `GET /api/v1/user/profile` |
 | Shuttle period     | `/api/v1/shuttle/period`                                         |
 | Shuttle holiday    | `/api/v1/shuttle/holiday`                                        |
+| Shuttle temporary  | `/api/v1/shuttle/temporary-timetable`                            |
 | Shuttle route      | `/api/v1/shuttle/route`                                          |
 | Shuttle stop       | `/api/v1/shuttle/stop`                                           |
 | Shuttle route stop | `/api/v1/shuttle/route/{routeName}/stop`                         |

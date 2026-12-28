@@ -87,6 +87,11 @@ export const managementSections: ManagementSection[] = [
                 load: () => import('./pages/shuttle/timetable'),
             },
             {
+                label: '임시 차량 관리',
+                path: 'temporaryTimetable',
+                load: () => import('./pages/shuttle/temporaryTimetable'),
+            },
+            {
                 label: '시간표 (뷰)',
                 path: 'timetableView',
                 load: () => import('./pages/shuttle/timetableView'),
